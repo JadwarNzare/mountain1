@@ -150,7 +150,7 @@ function requirements(data, key) {
   const s = data.settings;
   const r = day.ritual;
 
-  const ritualFull = r.phone && r.breath && journalLines(day) === 3 && r.cold && r.breakfast;
+  const ritualFull = r.phone && r.breath && journalLines(day) === 3 && r.breakfast;
   const ritualFloor = r.phone && r.breath && journalLines(day) >= 1;
 
   let trainingDone;

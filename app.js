@@ -88,7 +88,7 @@ function stepSummary(id, key) {
   if (id === "ritual") {
     const lines = journalLines(day);
     if (floor) return `${[r.phone, r.breath, lines >= 1].filter(Boolean).length} of 3 · floor version`;
-    return `${[r.phone, r.breath, lines === 3, r.cold, r.breakfast].filter(Boolean).length} of 5 · about 25 min`;
+    return `${[r.phone, r.breath, lines === 3, r.breakfast].filter(Boolean).length} of 4 · about 20 min`;
   }
   if (id === "training") {
     if (plan.type === "rest") return "Recover. Ten hours on your feet is enough.";
@@ -158,7 +158,6 @@ function renderToday() {
         <input type="text" id="j-who" data-field="journal.who" value="${esc(day.journal.who)}" placeholder="Today I want to be…" aria-label="Who I want to be today">
         <input type="text" id="j-priority" data-field="journal.priority" value="${esc(day.journal.priority)}" placeholder="My one priority…" aria-label="Today's one priority">
       </div>
-      ${floor ? "" : check(day.ritual.cold, "ritual.cold", "Cold shower to finish")}
       ${floor ? "" : check(day.ritual.breakfast, "ritual.breakfast", "Big breakfast")}
       <div class="row2 extras">
         <label class="field">Sleep last night <input type="number" inputmode="decimal" step="0.5" id="f-sleep" data-field="sleep" value="${day.sleep ?? ""}" placeholder="hours"></label>
