@@ -1,0 +1,181 @@
+// data.js — everything about storing data and the rules of the day.
+// No screens here. app.js uses these functions to draw the screens.
+
+// ---------------------------------------------------------------
+// 1. Saving and loading
+// ---------------------------------------------------------------
+// All data lives in ONE object, saved in the phone's localStorage
+// under this key. Export/import (step 6) will save/load this object.
+const STORAGE_KEY = "mountain1-tracker";
+
+function defaultData() {
+  return {
+    version: 1,
+    settings: {
+      startDate: "2026-11-09",   // Day 1 of the 90 days (Monday)
+      proteinTarget: 170,        // grams
+      calorieTarget: 3500,       // kcal
+    },
+    days: {},       // one entry per date, e.g. days["2026-11-09"] = {...}
+    goals: starterGoals(),
+    money: { monthlyNeed: null, savingsGoal: null, saved: null, goalDate: "" },
+    reviews: [],    // step 5
+  };
+}
+
+// The three 90-day goals, with a few starter tasks you can edit or delete.
+function starterGoals() {
+  const t = (text, status = "todo") => ({ id: Math.random().toString(36).slice(2, 9), text, status });
+  return [
+    { id: "body", name: "Body", aim: "Eat big, get big. Gain 0.25–0.5 kg per week.",
+      tasks: [t("Weigh in 3 mornings a week"), t("Find 3 easy 40 g protein meals"), t("Buy a shaker + mass-gainer for the car")] },
+    { id: "craft", name: "Craft", aim: "90 days of copywriting practice + the Evolve course.",
+      tasks: [t("Start the Evolve course"), t("Save 10 ads that stopped my scroll"), t("Write my first full ad")] },
+    { id: "stability", name: "Stability", aim: "Job, money target, savings.",
+      tasks: [t("Get my chauffeur job hours"), t("Fill in my money target"), t("Set up an automatic savings transfer")] },
+  ];
+}
+
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.version) {
+      // Fill in anything new that older saved data doesn't have yet.
+      const base = defaultData();
+      const merged = { ...base, ...saved, settings: { ...base.settings, ...saved.settings }, money: { ...base.money, ...saved.money } };
+      if (!merged.goals || !merged.goals.length) merged.goals = base.goals;
+      return merged;
+    }
+  } catch (e) { /* storage blocked or broken: start fresh */ }
+  return defaultData();
+}
+
+function saveData(data) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+// ---------------------------------------------------------------
+// 2. Dates
+// ---------------------------------------------------------------
+// We use "YYYY-MM-DD" strings in local time as the key for each day.
+function dateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+function keyToDate(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+function addDays(key, n) {
+  const d = keyToDate(key);
+  d.setDate(d.getDate() + n);
+  return dateKey(d);
+}
+function daysBetween(fromKey, toKey) {
+  return Math.round((keyToDate(toKey) - keyToDate(fromKey)) / 86400000);
+}
+function todayKey() { return dateKey(new Date()); }
+
+// ---------------------------------------------------------------
+// 3. The weekly plan (from CLAUDE.md)
+// ---------------------------------------------------------------
+// Index = JavaScript day number: 0 = Sunday ... 6 = Saturday.
+// type: "gym" | "bjj" | "rest".  floor: true = floor day by default.
+const WEEK_PLAN = [
+  { day: "Sunday",    type: "gym",  workout: "Legs + calves/forearms", other: "Weekly review, plan the week" },
+  { day: "Monday",    type: "bjj",  workout: "BJJ 18:00–19:00",        other: "Job" },
+  { day: "Tuesday",   type: "gym",  workout: "Upper + calves/forearms", other: "Job" },
+  { day: "Wednesday", type: "gym",  workout: "Lower",                  other: "Job" },
+  { day: "Thursday",  type: "gym",  workout: "Push + calves/forearms",  other: "Job" },
+  { day: "Friday",    type: "gym",  workout: "Pull (morning)",          other: "Restaurant 16:00–22:00" },
+  { day: "Saturday",  type: "rest", workout: "Rest — 10h on your feet", other: "Restaurant 12:00–22:00", floor: true },
+];
+function planFor(key) { return WEEK_PLAN[keyToDate(key).getDay()]; }
+
+// ---------------------------------------------------------------
+// 4. One day's record
+// ---------------------------------------------------------------
+function emptyDay() {
+  return {
+    hardDay: false,          // switch a weekday to floor mode (long job day)
+    ritual: { phone: false, breath: false, cold: false, breakfast: false },
+    journal: { grateful: "", who: "", priority: "" },
+    protein: 0, calories: 0,
+    weight: null, sleep: null,
+    training: "",            // "" | "full" | "floor"
+    copy: { read: false, write: false, idea: false },
+    learningMin: 0,
+    eveningJournal: false,
+    energy: null, mood: null,
+    win: "", idea: "",
+  };
+}
+
+// Returns the day's record, creating it if needed. Missing fields are
+// filled in on the SAME object (never replaced), so code that holds
+// on to a day keeps working on the saved record.
+function getDay(data, key) {
+  const base = emptyDay();
+  const day = data.days[key] || (data.days[key] = {});
+  for (const k in base) {
+    if (!(k in day)) day[k] = base[k];
+    else if (base[k] && typeof base[k] === "object") day[k] = Object.assign(base[k], day[k]);
+  }
+  return day;
+}
+
+// Is this a floor day? Saturday always, or any day you flag as hard.
+function isFloorDay(key, day) {
+  return Boolean(planFor(key).floor || day.hardDay);
+}
+
+// ---------------------------------------------------------------
+// 5. The "kept day" rule — strict on purpose
+// ---------------------------------------------------------------
+// A day is KEPT only when EVERYTHING required that day is done.
+// Normal day: full ritual, planned training, protein + calorie
+// targets, copywriting practice, evening journal.
+// Floor day: the floor ritual and short training count, but
+// food targets, copywriting and evening journal stay required.
+function journalLines(day) {
+  return ["grateful", "who", "priority"].filter(k => day.journal[k].trim()).length;
+}
+
+function requirements(data, key) {
+  const day = getDay(data, key);
+  const plan = planFor(key);
+  const floor = isFloorDay(key, day);
+  const s = data.settings;
+  const r = day.ritual;
+
+  const ritualFull = r.phone && r.breath && journalLines(day) === 3 && r.cold && r.breakfast;
+  const ritualFloor = r.phone && r.breath && journalLines(day) >= 1;
+
+  let trainingDone;
+  if (plan.type === "rest") trainingDone = true;            // resting IS the plan
+  else if (floor) trainingDone = day.training !== "";       // short version counts
+  else trainingDone = day.training === "full";
+
+  return [
+    { id: "ritual",   label: floor ? "Morning ritual (floor)" : "Morning ritual", done: floor ? ritualFloor : ritualFull },
+    { id: "training", label: plan.type === "rest" ? "Rest day" : (floor ? "Training (short counts)" : "Training"), done: trainingDone },
+    { id: "protein",  label: `Protein ${s.proteinTarget} g`,  done: day.protein >= s.proteinTarget },
+    { id: "calories", label: `Calories ${s.calorieTarget}`,   done: day.calories >= s.calorieTarget },
+    { id: "copy",     label: "Copywriting practice",          done: day.copy.read || day.copy.write || day.copy.idea },
+    { id: "evening",  label: "Evening journal",               done: day.eveningJournal },
+  ];
+}
+
+function isKept(data, key) {
+  return requirements(data, key).every(x => x.done);
+}
+
+// ---------------------------------------------------------------
+// 6. The 90-day counter
+// ---------------------------------------------------------------
+// Returns 0 (or less) before the start, 1..90 during, >90 after.
+function programDay(data, key) {
+  return daysBetween(data.settings.startDate, key) + 1;
+}
