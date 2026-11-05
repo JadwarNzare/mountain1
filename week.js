@@ -211,6 +211,14 @@ function weekSummaryText(monday) {
   list("IDEAS", d => d.day.idea);
   list("DAILY PRIORITIES", d => d.day.journal.priority);
   list("WHO I WANTED TO BE", d => d.day.journal.who);
+  // Add the Sunday review answers, if written.
+  const r = data.reviews.find(x => x.weekStart === monday);
+  if (r && (r.wentWell + r.avoided + r.adjustment).trim()) {
+    L.push(""); L.push("MY REVIEW");
+    if (r.wentWell.trim()) L.push(`- What went well: ${r.wentWell.trim()}`);
+    if (r.avoided.trim()) L.push(`- What I avoided: ${r.avoided.trim()}`);
+    if (r.adjustment.trim()) L.push(`- Adjustment for next week: ${r.adjustment.trim()}`);
+  }
   return L.join("\n");
 }
 

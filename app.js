@@ -231,6 +231,7 @@ function renderToday() {
 
     ${n < 1 && isToday ? `<div class="banner calm">Practice week. Get used to logging. The 90 days start Monday 9 November.</div>` : ""}
     ${showNeverMissTwice ? `<div class="banner">Today counts. Never miss twice.</div>` : ""}
+    ${currentFocus(key) ? `<div class="focus"><span class="eyebrow">This week's focus</span>${esc(currentFocus(key))}</div>` : ""}
 
     <div class="steps">${steps}</div>
   `;
@@ -292,14 +293,6 @@ function updateLive() {
 function renderSoon(title, step) {
   screen.innerHTML = `<div class="top"><h1>${title}</h1></div>
     <section class="card"><div class="muted">Coming in step ${step}.</div></section>`;
-}
-
-// Review tab: the Sunday review form comes in step 5. Backup lives here,
-// because Sunday is backup day.
-function renderReview() {
-  screen.innerHTML = `<div class="top"><h1>Sunday review</h1></div>
-    <section class="card"><div class="muted">The review form is coming next. For now, use "Copy my week for Claude" on the Week tab.</div></section>
-    ${backupCard()}`;
 }
 
 function render() {
@@ -401,6 +394,7 @@ document.querySelector(".tabs").addEventListener("click", e => {
   if (!b) return;
   tab = b.dataset.tab;
   if (tab === "today") { viewKey = todayKey(); openSteps = null; }
+  if (tab === "review") reviewWeek = null;
   render();
   window.scrollTo(0, 0);
 });
