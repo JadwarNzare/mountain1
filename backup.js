@@ -3,6 +3,50 @@
 //   1. A backup FILE (shared via the iPhone share sheet: save to Files, AirDrop, mail…)
 //   2. Backup TEXT you can copy, and paste back in (handy when moving between apps)
 
+// The date of the last backup lives under its own key, NOT inside `data`,
+// so restoring an old backup can't overwrite it and it isn't saved in backups.
+const LAST_BACKUP_KEY = "mountain1-last-backup";
+
+function lastBackup() {
+  try { return localStorage.getItem(LAST_BACKUP_KEY) || ""; } catch (e) { return ""; }
+}
+function markBackedUp() {
+  try { localStorage.setItem(LAST_BACKUP_KEY, todayKey()); } catch (e) {}
+  if (tab === "review") renderReview();   // hide the nudge, update "last backup"
+}
+function lastBackupText() {
+  const last = lastBackup();
+  if (!last) return "No backup yet";
+  const ago = daysBetween(last, todayKey());
+  if (ago <= 0) return "Last backup: today";
+  if (ago === 1) return "Last backup: yesterday";
+  return `Last backup: ${ago} days ago`;
+}
+// Sunday, and you haven't backed up yet today.
+function needsBackupNudge() {
+  const today = todayKey();
+  return keyToDate(today).getDay() === 0 && lastBackup() !== today;
+}
+function backupNudge() {
+  if (!needsBackupNudge()) return "";
+  return `
+    <div class="nudge">
+      <div><span class="eyebrow">It's Sunday</span>Save a backup of your week. ${lastBackupText()}.</div>
+      <button class="btn primary" data-backup="save">Back up now</button>
+    </div>`;
+}
+
+// Ask the browser to keep our data even when the phone is low on space
+// (otherwise it may clear site data it hasn't seen in a while).
+let storageProtected = false;
+async function protectStorage() {
+  if (!navigator.storage || !navigator.storage.persist) return;
+  try {
+    storageProtected = await navigator.storage.persisted() || await navigator.storage.persist();
+  } catch (e) {}
+}
+protectStorage();
+
 function backupFileName() {
   return `mountain1-backup-${todayKey()}.json`;
 }
@@ -33,7 +77,8 @@ function backupCard() {
   return `
     <section class="card" id="backup">
       <h2>Backup <span class="muted" style="text-transform:none;letter-spacing:0">${days} day${days === 1 ? "" : "s"} saved on this phone</span></h2>
-      <p class="note" style="margin:0 0 12px">Your data lives only on this phone. Save a backup every Sunday.</p>
+      <p class="note" style="margin:0 0 12px">Your data lives only on this phone. Save a backup every Sunday.<br>
+        <b>${lastBackupText()}</b>${storageProtected ? " · storage protected on this phone" : ""}</p>
       <div class="choice">
         <button data-backup="save">Save backup file</button>
         <button data-backup="load">Load backup file</button>
@@ -55,7 +100,7 @@ async function saveBackupFile() {
   const file = new File([backupText()], backupFileName(), { type: "application/json" });
   // iPhone: open the share sheet ("Save to Files", AirDrop, Mail…)
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "Mountain 1 backup" }); return; }
+    try { await navigator.share({ files: [file], title: "Mountain 1 backup" }); markBackedUp(); return; }
     catch (e) { if (e.name === "AbortError") return; }
   }
   // Other browsers: a normal download.
@@ -64,6 +109,7 @@ async function saveBackupFile() {
   a.download = backupFileName();
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  markBackedUp();
 }
 
 document.getElementById("screen").addEventListener("click", async e => {
@@ -73,7 +119,7 @@ document.getElementById("screen").addEventListener("click", async e => {
   if (what === "save") saveBackupFile();
   else if (what === "load") document.getElementById("backup-file").click();
   else if (what === "copy") {
-    try { await navigator.clipboard.writeText(backupText()); toast("Backup copied"); }
+    try { await navigator.clipboard.writeText(backupText()); toast("Backup copied"); markBackedUp(); }
     catch (err) {
       const box = document.getElementById("paste-box");
       box.hidden = false;
