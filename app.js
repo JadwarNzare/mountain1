@@ -6,7 +6,6 @@ let viewKey = todayKey();   // which day the Today screen shows (arrows can go b
 let tab = "today";
 let undoStack = [];         // last quick-adds, so "↶" can take one back
 let editing = null;         // "protein" or "calories" while typing an exact number
-let openSteps = null;       // which steps are unfolded on the Today screen
 
 const screen = document.getElementById("screen");
 
@@ -47,6 +46,7 @@ const ICON_PATHS = {
   mountain: '<path d="M3 20l6.5-11 4 6.5 2.5-3.5L21 20z"/>',
   book: '<path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19v3H7.5"/>',
   chevron: '<path d="M9 6l6 6-6 6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/>',
 };
 function icon(name) {
   return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
@@ -55,15 +55,15 @@ function icon(name) {
 // ---------------------------------------------------------------
 // TODAY screen
 // ---------------------------------------------------------------
-// The day is split into 5 steps. Each step covers one or more of the
-// 6 requirements from data.js. Fuel stays open (you use it all day);
-// the others fold open one at a time.
+// Layout: the mountain header (day score, altitude, chain), then the
+// day as 4 tiles you can see at a glance, then Fuel (used all day),
+// then the next trophy. Tapping a tile opens a panel from the bottom.
 function todaySteps(key) {
   const plan = planFor(key);
   return [
     { id: "ritual",   title: "Morning ritual", icon: "sun",      reqs: ["ritual"] },
-    { id: "training", title: plan.type === "rest" ? "Rest day" : "Training", icon: "dumbbell", reqs: ["training"] },
-    { id: "fuel",     title: "Fuel",           icon: "flame",    reqs: ["protein", "calories"], alwaysOpen: true },
+    { id: "training", title: plan.type === "rest" ? "Rest day" : plan.type === "bjj" ? "BJJ" : "Training", icon: "dumbbell", reqs: ["training"] },
+    { id: "fuel",     title: "Fuel",           icon: "flame",    reqs: ["protein", "calories"] },
     { id: "copy",     title: "Copywriting",    icon: "pen",      reqs: ["copy"] },
     { id: "evening",  title: "Evening",        icon: "moon",     reqs: ["evening"] },
   ];
@@ -78,15 +78,8 @@ function stepState(key) {
   todaySteps(key).forEach(st => { out[st.id] = stepDone(st, reqs); });
   return out;
 }
-// The step to open next: evening after 18:00 (if open), otherwise the first unfinished one.
-function nextStep(key) {
-  const st = stepState(key);
-  const order = ["ritual", "training", "copy", "evening"];
-  if (key === todayKey() && new Date().getHours() >= 18 && !st.evening) return "evening";
-  return order.find(id => !st[id]) || null;
-}
 
-// The short line under each step title.
+// The short line on each tile.
 function stepSummary(id, key) {
   const day = readDay(data, key);
   const plan = planFor(key);
@@ -95,21 +88,21 @@ function stepSummary(id, key) {
   const r = day.ritual;
   if (id === "ritual") {
     const lines = journalLines(day);
-    if (floor) return `${[r.phone, r.breath, lines >= 1].filter(Boolean).length} of 3 · floor version`;
-    return `${[r.phone, r.breath, lines === 3, r.breakfast].filter(Boolean).length} of 4 · about 20 min`;
+    if (floor) return `${[r.phone, r.breath, lines >= 1].filter(Boolean).length} of 3 · floor`;
+    return `${[r.phone, r.breath, lines === 3, r.breakfast].filter(Boolean).length} of 4`;
   }
   if (id === "training") {
-    if (plan.type === "rest") return "Recover. Ten hours on your feet is enough.";
-    if (day.training === "full") return `${plan.workout} · done`;
-    if (day.training === "floor") return `${plan.workout} · short version`;
+    if (plan.type === "rest") return "Recover today";
+    if (day.training === "full") return "Full session";
+    if (day.training === "floor") return "Short version";
     return plan.workout;
   }
-  if (id === "fuel") return `${day.protein} / ${s.proteinTarget} g protein · ${day.calories.toLocaleString("en-GB")} / ${s.calorieTarget.toLocaleString("en-GB")} kcal`;
+  if (id === "fuel") return `${day.protein} / ${s.proteinTarget} g · ${day.calories.toLocaleString("en-GB")} / ${s.calorieTarget.toLocaleString("en-GB")} kcal`;
   if (id === "copy") {
     const done = ["read", "write", "idea"].filter(t => day.copy[t]);
-    return done.length ? done.map(t => t[0].toUpperCase() + t.slice(1)).join(" · ") : "Read, write or find an idea";
+    return done.length ? done.map(t => t[0].toUpperCase() + t.slice(1)).join(" · ") : "Read, write or idea";
   }
-  if (id === "evening") return day.eveningJournal ? "Journal done" : "Journal and one win";
+  if (id === "evening") return day.eveningJournal ? "Journal written" : "Journal + one win";
   return "";
 }
 
@@ -122,9 +115,68 @@ function ringSVG(reqs) {
   return `<svg viewBox="0 0 100 100" class="ring" role="img" aria-label="${done} of ${reqs.length} done">
       <g transform="rotate(-90 50 50)">${segs}</g>
       <text x="50" y="49" class="ring-num">${done}<tspan class="ring-of">/${reqs.length}</tspan></text>
-      <text x="50" y="66" class="ring-label">done</text>
+      <text x="50" y="66" class="ring-label">today</text>
     </svg>`;
 }
+
+// The live part of the header: ring, altitude, camp progress, chain.
+function heroStats(key) {
+  const reqs = requirements(data, key);
+  const alt = totalAltitude();
+  const { camp, next } = campFor(alt);
+  const today = dayMeters(key).total;
+  const chain = currentChain();
+  const left = reqs.filter(r => !r.done).length;
+  const campPct = next ? Math.round(((alt - camp.m) / (next.m - camp.m)) * 100) : 100;
+  return `
+    <div class="hero-main">
+      <div class="ring-wrap">${ringSVG(reqs)}</div>
+      <div class="alt">
+        <div class="alt-num">${alt.toLocaleString("en-GB")}<span> m</span></div>
+        <div class="alt-today">${today ? `+${today} m today` : "Every tap adds altitude"}</div>
+        <div class="camp-bar" aria-hidden="true"><div style="width:${campPct}%"></div></div>
+        <div class="camp-line">${next ? `${(next.m - alt).toLocaleString("en-GB")} m to ${next.name}` : "Summit reached"}</div>
+      </div>
+    </div>
+    <div class="hero-foot">
+      <span class="chain ${chain ? "on" : ""}">${icon("flame")}${chain ? `${chain}-day chain` : "Start a chain today"}</span>
+      <span class="kept-msg">${left === 0 ? "Day kept" : `${left} to go · +${KEPT_BONUS} m bonus`}</span>
+    </div>`;
+}
+
+// The 4 tiles. Fuel has its own card below because you use it all day.
+function tilesHTML(key) {
+  const state = stepState(key);
+  return todaySteps(key).filter(st => st.id !== "fuel").map(st => {
+    const done = state[st.id];
+    return `
+      <button class="tile-step ${done ? "done" : ""}" data-action="open.${st.id}" aria-label="${st.title}: ${esc(stepSummary(st.id, key))}">
+        <span class="tile-top">
+          <span class="step-icon">${icon(done ? "check" : st.icon)}</span>
+          <span class="tile-m">${done ? "+10 m" : "+10"}</span>
+        </span>
+        <span class="tile-title">${st.title}</span>
+        <span class="tile-sum">${esc(stepSummary(st.id, key))}</span>
+      </button>`;
+  }).join("");
+}
+
+function nextTrophyHTML() {
+  const stats = climbStats();
+  const t = nextTrophy(stats);
+  if (!t) return "";
+  const pct = Math.round((t.have / t.goal) * 100);
+  return `
+    <button class="next-trophy" data-action="climb">
+      <span class="trophy-badge locked">${icon("trophy")}</span>
+      <span class="nt-text"><small>Next trophy</small><b>${t.name}</b>
+        <span class="bar thin"><span style="width:${pct}%"></span></span>
+        <small>${t.desc} · ${t.stat === "altitude" ? `${t.have.toLocaleString("en-GB")} / ${t.goal.toLocaleString("en-GB")} m` : `${t.have} of ${t.goal}`}</small></span>
+    </button>`;
+}
+
+let sheet = null;          // which panel is open: "ritual" | "training" | "copy" | "evening" | null
+let sheetFresh = false;    // true right after opening, so it slides in only once
 
 function renderToday() {
   const key = viewKey;
@@ -134,9 +186,6 @@ function renderToday() {
   const s = data.settings;
   const n = programDay(data, key);
   const isToday = key === todayKey();
-  const reqs = requirements(data, key);
-  const state = stepState(key);
-  if (!openSteps) openSteps = new Set([nextStep(key)]);
 
   // "Day X of 90" or a countdown before the start.
   let counter;
@@ -147,15 +196,54 @@ function renderToday() {
   // Never miss twice: calm reminder if yesterday wasn't kept.
   const yKey = addDays(key, -1);
   const showNeverMissTwice = isToday && programDay(data, yKey) >= 1 && !isKept(data, yKey);
+  const pct = (v, t) => Math.min(100, Math.round((v / t) * 100));
 
+  screen.innerHTML = `
+    <header class="hero">
+      <div class="hero-nav">
+        <button class="icon-btn" data-action="prev" aria-label="Previous day">‹</button>
+        <div class="hero-date">${isToday ? "Today" : niceDate(key).split(" ")[0]}<span>${counter}${isToday ? "" : " · " + niceDate(key).split(" ").slice(1).join(" ")}</span></div>
+        <button class="icon-btn" data-action="next" aria-label="Next day" ${isToday ? "disabled" : ""}>›</button>
+      </div>
+      <div id="hero-stats">${heroStats(key)}</div>
+      <svg class="ridge" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 44 L60 30 L95 40 L150 12 L190 32 L230 22 L290 46 L330 34 L400 48 L400 60 Z"/></svg>
+    </header>
+
+    ${n < 1 && isToday ? `<div class="banner calm">Practice week. Get used to logging. The 90 days start ${startLabel(true)}.</div>` : ""}
+    ${showNeverMissTwice ? `<div class="banner">Today counts. Never miss twice.</div>` : ""}
+    ${currentFocus(key) ? `<div class="focus"><span class="eyebrow">This week's focus</span>${esc(currentFocus(key))}</div>` : ""}
+
+    <div class="plan-strip">
+      <span>${icon(plan.type === "rest" ? "moon" : "dumbbell")}<b>${plan.type === "rest" ? "Rest day" : plan.workout}</b> · ${plan.other}</span>
+      ${plan.floor ? `<span class="chip gold">Floor day</span>`
+        : `<button class="chip ${day.hardDay ? "gold" : ""}" data-action="hardDay" aria-pressed="${day.hardDay}">${day.hardDay ? "Hard day" : "Hard day?"}</button>`}
+    </div>
+
+    <div class="tile-grid" id="tiles">${tilesHTML(key)}</div>
+
+    <section class="card fuel-card" id="fuel">
+      <h2>${icon("flame")} Fuel <span class="muted" style="text-transform:none;letter-spacing:0">+10 m each target</span></h2>
+      ${meter("protein", "Protein", day.protein, s.proteinTarget, "g", [20, 30, 40], pct)}
+      ${meter("calories", "Calories", day.calories, s.calorieTarget, "kcal", [300, 500, 1000], pct)}
+    </section>
+
+    ${nextTrophyHTML()}
+
+    ${sheet ? sheetHTML(sheet, key, day, plan, floor) : ""}
+  `;
+  document.body.classList.toggle("sheet-open", Boolean(sheet));
+  sheetFresh = false;
+}
+
+// The panel that slides up when you tap a tile.
+function sheetHTML(id, key, day, plan, floor) {
+  const st = todaySteps(key).find(x => x.id === id);
+  const done = stepState(key)[id];
   const check = (on, action, label, note = "") =>
     `<button class="check ${on ? "on" : ""}" data-action="${action}" aria-pressed="${on}">
        <span class="box">${on ? icon("check") : ""}</span>
        <span class="check-label">${label}${note ? `<small>${note}</small>` : ""}</span>
      </button>`;
-  const pct = (v, t) => Math.min(100, Math.round((v / t) * 100));
-
-  // The body of each step.
   const bodies = {
     ritual: `
       ${check(day.ritual.phone, "ritual.phone", "No phone for 10 minutes", "Water and vitamins first")}
@@ -168,87 +256,48 @@ function renderToday() {
       </div>
       ${floor ? "" : check(day.ritual.breakfast, "ritual.breakfast", "Big breakfast")}
       <div class="row2 extras">
-        <label class="field">Sleep last night <input type="text" inputmode="decimal" autocomplete="off" id="f-sleep" data-field="sleep" data-num value="${day.sleep ?? ""}" placeholder="hours"></label>
-        <label class="field">Weight <input type="text" inputmode="decimal" autocomplete="off" id="f-weight" data-field="weight" data-num value="${day.weight ?? ""}" placeholder="kg, optional"></label>
+        <label class="field">Sleep <small>+2 m</small><input type="text" inputmode="decimal" autocomplete="off" id="f-sleep" data-field="sleep" data-num value="${day.sleep ?? ""}" placeholder="hours"></label>
+        <label class="field">Weight <small>+3 m</small><input type="text" inputmode="decimal" autocomplete="off" id="f-weight" data-field="weight" data-num value="${day.weight ?? ""}" placeholder="kg"></label>
       </div>`,
     training: plan.type === "rest"
-      ? `<p class="note">Saturday is the restaurant from 12:00 to 22:00. Eat well, stretch tonight, and you're done.</p>`
-      : `<div class="choice">
+      ? `<p class="note big-note">Restaurant from 12:00 to 22:00. Resting is the plan, so this one is already done. Eat well and stretch tonight.</p>`
+      : `<div class="plan-title-sheet">${plan.workout}</div>
+         <div class="choice">
            <button data-action="training.full" class="${day.training === "full" ? "on" : ""}">${icon("check")}Full session</button>
            <button data-action="training.floor" class="${day.training === "floor" ? "on" : ""}">Short version<small>20 min</small></button>
          </div>
-         <p class="note">${floor ? "Hard day: the short version keeps the day." : "On a normal day the full session keeps the day."}</p>`,
-    fuel: `
-      ${meter("protein", "Protein", day.protein, s.proteinTarget, "g", [20, 30, 40], pct)}
-      ${meter("calories", "Calories", day.calories, s.calorieTarget, "kcal", [300, 500, 1000], pct)}`,
+         <p class="note">${floor ? "Hard day: the short version keeps the day." : "On a normal day the full session keeps the day."} Cold shower after.</p>`,
     copy: `
       <div class="tiles">
         <button data-action="copy.read" class="tile ${day.copy.read ? "on" : ""}"><b>Read</b><small>Study an ad's subtext</small></button>
         <button data-action="copy.write" class="tile ${day.copy.write ? "on" : ""}"><b>Write</b><small>A page of copy or an ad</small></button>
         <button data-action="copy.idea" class="tile ${day.copy.idea ? "on" : ""}"><b>Idea</b><small>Research or save an ad</small></button>
       </div>
-      <label class="field">Idea of the day <input type="text" id="f-idea" data-field="idea" value="${esc(day.idea)}" placeholder="A hook or an ad that stopped your scroll"></label>`,
+      <label class="field">Idea of the day <small>+5 m</small><input type="text" id="f-idea" data-field="idea" value="${esc(day.idea)}" placeholder="A hook or an ad that stopped your scroll"></label>`,
     evening: `
       ${check(day.eveningJournal, "eveningJournal", "Evening journal written")}
-      <label class="field">One win today <input type="text" id="f-win" data-field="win" value="${esc(day.win)}" placeholder="Something you're proud of"></label>
-      <div class="field">Learning today · <b>${day.learningMin} min</b></div>
+      <label class="field">One win today <small>+5 m</small><input type="text" id="f-win" data-field="win" value="${esc(day.win)}" placeholder="Something you're proud of"></label>
+      <div class="field">Learning today · <b>${day.learningMin} min</b> <small>+5 m per 15 min</small></div>
       <div class="quick">
         <button data-action="add.learningMin.15">+15</button>
         <button data-action="add.learningMin.30">+30</button>
         <button data-action="add.learningMin.60">+60</button>
         <button class="undo" data-action="undo.learningMin" aria-label="Undo">↶</button>
       </div>
-      <div class="field">Energy</div>${scale("energy", day.energy)}
-      <div class="field">Mood</div>${scale("mood", day.mood)}`,
+      <div class="field">Energy <small>+2 m</small></div>${scale("energy", day.energy)}
+      <div class="field">Mood <small>+2 m</small></div>${scale("mood", day.mood)}`,
   };
-
-  const steps = todaySteps(key).map(st => {
-    const open = st.alwaysOpen || openSteps.has(st.id);
-    const done = state[st.id];
-    const head = `
-      <span class="step-icon">${icon(done ? "check" : st.icon)}</span>
-      <span class="step-title">${st.title}<small id="sum-${st.id}">${esc(stepSummary(st.id, key))}</small></span>
-      ${st.alwaysOpen ? "" : `<span class="chev">${icon("chevron")}</span>`}`;
-    return `
-      <section class="step ${done ? "done" : ""} ${open ? "open" : ""}" id="step-${st.id}">
-        ${st.alwaysOpen ? `<div class="step-head">${head}</div>` : `<button class="step-head" data-action="toggle.${st.id}" aria-expanded="${open}">${head}</button>`}
-        ${open ? `<div class="step-body">${bodies[st.id]}</div>` : ""}
-      </section>`;
-  }).join("");
-
-  screen.innerHTML = `
-    <header class="hero">
-      <div class="hero-nav">
-        <button class="icon-btn" data-action="prev" aria-label="Previous day">‹</button>
-        <div class="hero-date">${isToday ? "Today" : "Looking back"}<span>${niceDate(key)}</span></div>
-        <button class="icon-btn" data-action="next" aria-label="Next day" ${isToday ? "disabled" : ""}>›</button>
+  return `
+    <div class="sheet-backdrop ${sheetFresh ? "fresh" : ""}" data-action="close"></div>
+    <section class="sheet ${sheetFresh ? "fresh" : ""} ${done ? "done" : ""}" role="dialog" aria-label="${st.title}">
+      <div class="sheet-grip" data-action="close"></div>
+      <div class="sheet-head">
+        <span class="step-icon">${icon(done ? "check" : st.icon)}</span>
+        <div class="sheet-title">${st.title}<small id="sheet-sum">${esc(stepSummary(id, key))}</small></div>
+        <button class="icon-btn" data-action="close" aria-label="Close">×</button>
       </div>
-      <div class="hero-main">
-        <div id="ring">${ringSVG(reqs)}</div>
-        <div class="hero-plan">
-          <div class="eyebrow">${counter}</div>
-          <div class="plan-title">${plan.type === "rest" ? "Rest day" : plan.workout}</div>
-          <div class="plan-other">${plan.type === "gym" ? "Gym · " : plan.type === "bjj" ? "BJJ · " : ""}${plan.other}</div>
-          ${plan.floor ? `<span class="chip gold">Floor day</span>`
-            : `<button class="chip ${day.hardDay ? "gold" : ""}" data-action="hardDay" aria-pressed="${day.hardDay}">${day.hardDay ? "Hard day · floor counts" : "Hard day?"}</button>`}
-        </div>
-      </div>
-      <div id="kept-line">${keptLine(reqs)}</div>
-      <svg class="ridge" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 44 L60 30 L95 40 L150 12 L190 32 L230 22 L290 46 L330 34 L400 48 L400 60 Z"/></svg>
-    </header>
-
-    ${n < 1 && isToday ? `<div class="banner calm">Practice week. Get used to logging. The 90 days start ${startLabel(true)}.</div>` : ""}
-    ${showNeverMissTwice ? `<div class="banner">Today counts. Never miss twice.</div>` : ""}
-    ${currentFocus(key) ? `<div class="focus"><span class="eyebrow">This week's focus</span>${esc(currentFocus(key))}</div>` : ""}
-
-    <div class="steps">${steps}</div>
-  `;
-}
-
-function keptLine(reqs) {
-  const left = reqs.filter(r => !r.done).length;
-  if (left === 0) return `<div class="kept">Day kept. You did what you said.</div>`;
-  return `<div class="left">${left} to go to keep the day</div>`;
+      <div class="sheet-body" id="sheet-body">${bodies[id]}</div>
+    </section>`;
 }
 
 // Protein or calories: big number, bar, quick-add buttons.
@@ -258,9 +307,9 @@ function meter(field, label, value, target, unit, adds, pct) {
     : `<button class="big-num" data-action="set.${field}" aria-label="Type ${label.toLowerCase()}">${value.toLocaleString("en-GB")}</button>`;
   const left = Math.max(0, target - value);
   return `
-    <div class="meter">
+    <div class="meter ${left ? "" : "hit"}">
       <div class="meter-head">
-        <span class="meter-label">${label}<small>${left ? `${left.toLocaleString("en-GB")} ${unit} to go` : "Target hit"}</small></span>
+        <span class="meter-label">${label}<small>${left ? `${left.toLocaleString("en-GB")} ${unit} to go` : "Target hit · +10 m"}</small></span>
         <span class="meter-val">${num}<span class="of"> / ${target.toLocaleString("en-GB")} ${unit}</span></span>
       </div>
       <div class="bar"><div style="width:${pct(value, target)}%"></div></div>
@@ -279,20 +328,70 @@ function scale(field, value) {
 }
 
 // While typing we don't redraw the whole screen (the keyboard would
-// close). Instead we only update the ring, the summaries and ticks.
+// close). We only refresh the header, the tiles and the panel title.
 function updateLive() {
-  const reqs = requirements(data, viewKey);
-  const ring = document.getElementById("ring");
-  if (!ring) return;
-  ring.innerHTML = ringSVG(reqs);
-  document.getElementById("kept-line").innerHTML = keptLine(reqs);
-  const state = stepState(viewKey);
-  todaySteps(viewKey).forEach(st => {
-    const box = document.getElementById("step-" + st.id);
-    box.classList.toggle("done", state[st.id]);
-    box.querySelector(".step-icon").innerHTML = icon(state[st.id] ? "check" : st.icon);
-    document.getElementById("sum-" + st.id).textContent = stepSummary(st.id, viewKey);
-  });
+  const stats = document.getElementById("hero-stats");
+  if (!stats) return;
+  stats.innerHTML = heroStats(viewKey);
+  document.getElementById("tiles").innerHTML = tilesHTML(viewKey);
+  const sum = document.getElementById("sheet-sum");
+  if (sum && sheet) sum.textContent = stepSummary(sheet, viewKey);
+}
+
+// A small cheer at the top of the screen when a step is finished.
+function cheer(title, line) {
+  document.querySelectorAll(".cheer").forEach(c => c.remove());
+  const c = document.createElement("div");
+  c.className = "cheer";
+  c.innerHTML = `<b>${title} · +10 m</b><span>${line}</span>`;
+  document.body.appendChild(c);
+  setTimeout(() => c.remove(), 2600);
+}
+
+// Compare before and after a change and hand out the rewards.
+// `at` is where the tap happened, so "+10 m" floats up from your finger.
+function rewardChange(before, at) {
+  const key = viewKey;
+  const after = { state: stepState(key), meters: dayMeters(key).total, kept: isKept(data, key) };
+  const gain = after.meters - before.meters;
+  if (gain > 0) { floatGain(`+${gain} m`, at && at.x, at && at.y); buzz(15); }
+
+  const finished = todaySteps(key).filter(st => !before.state[st.id] && after.state[st.id]);
+  if (after.kept && !before.kept) {
+    const chain = currentChain();
+    const fresh = takeNewTrophies();
+    bigMoment({
+      eyebrow: "Day kept",
+      title: praise("kept"),
+      meters: after.meters,
+      sub: (chain > 1 ? `${chain} days in a row.` : "The chain starts here.") +
+        (fresh.length ? ` Trophy unlocked: ${fresh.map(t => t.name).join(", ")}.` : ""),
+    });
+    return { closeSheet: true };
+  }
+  if (finished.length) {
+    const st = finished[0];
+    const kind = st.id === "fuel" ? (before.reqs.protein ? "calories" : "protein") : st.id;
+    cheer(st.title + " done", praise(kind));
+    confetti(false);
+    buzz([20, 40, 20]);
+  } else {
+    // Protein or calories alone hitting target is worth a cheer too.
+    const reqsNow = requirements(data, key);
+    ["protein", "calories"].forEach(id => {
+      if (!before.reqs[id] && reqsNow.find(r => r.id === id).done) {
+        cheer(id === "protein" ? "Protein target" : "Calorie target", praise(id));
+        confetti(false);
+      }
+    });
+  }
+  celebrateTrophies();
+  return { closeSheet: finished.some(st => st.id === sheet) };
+}
+function snapshot() {
+  const reqs = {};
+  requirements(data, viewKey).forEach(r => { reqs[r.id] = r.done; });
+  return { state: stepState(viewKey), meters: dayMeters(viewKey).total, kept: isKept(data, viewKey), reqs };
 }
 
 function render() {
@@ -313,20 +412,18 @@ screen.addEventListener("click", e => {
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const [what, a, b] = el.dataset.action.split(".");
-  const before = stepState(viewKey);
+  const at = { x: e.clientX, y: e.clientY };
 
   if (what !== "set") editing = null;
   if (what === "prev" || what === "next") {
     viewKey = addDays(viewKey, what === "prev" ? -1 : 1);
-    undoStack = []; openSteps = null;
+    undoStack = []; sheet = null;
     renderToday();
     return;
   }
-  if (what === "toggle") {
-    openSteps.has(a) ? openSteps.delete(a) : openSteps.add(a);
-    renderToday();
-    return;
-  }
+  if (what === "open") { sheet = a; sheetFresh = true; renderToday(); return; }
+  if (what === "close") { sheet = null; renderToday(); return; }
+  if (what === "climb") { tab = "goals"; render(); window.scrollTo(0, 0); return; }
   if (what === "set") {
     // Show a number field in place of the number (pop-up boxes don't work everywhere).
     editing = a;
@@ -335,6 +432,7 @@ screen.addEventListener("click", e => {
     input.focus(); input.select();
     return;
   }
+  const before = snapshot();
   const day = getDay(data, viewKey);   // a real change: now the day gets a saved record
   if (what === "hardDay") day.hardDay = !day.hardDay;
   else if (what === "eveningJournal") day.eveningJournal = !day.eveningJournal;
@@ -345,7 +443,6 @@ screen.addEventListener("click", e => {
   else if (what === "add") {
     day[a] += Number(b);
     undoStack.push({ field: a, amount: Number(b) });
-    toast(`+${b} ${a === "protein" ? "g protein" : a === "calories" ? "kcal" : "min learning"}`);
   }
   else if (what === "undo") {
     // Take back the most recent quick-add for this field.
@@ -356,30 +453,34 @@ screen.addEventListener("click", e => {
   }
   saveData(data);
 
-  // A step just got finished? Fold it shut and open the next one.
-  const after = stepState(viewKey);
-  const finished = todaySteps(viewKey).filter(st => !st.alwaysOpen && !before[st.id] && after[st.id]);
-  if (finished.length) {
-    finished.forEach(st => openSteps.delete(st.id));
-    const next = nextStep(viewKey);
-    if (next) openSteps.add(next);
-    toast(requirements(data, viewKey).every(r => r.done) ? "Day kept." : `${finished[0].title} done`);
-  }
+  const { closeSheet } = rewardChange(before, at);
   const scrollY = window.scrollY;
+  const bodyScroll = document.getElementById("sheet-body")?.scrollTop || 0;
   renderToday();
   window.scrollTo(0, scrollY);
+  const sb = document.getElementById("sheet-body");
+  if (sb) sb.scrollTop = bodyScroll;
+  // A finished step: let the tick show for a moment, then close its panel.
+  if (closeSheet && sheet) {
+    const was = sheet;
+    setTimeout(() => { if (sheet === was) { sheet = null; renderToday(); } }, 650);
+  }
 });
 
 // Typing: save every keystroke, only refresh the live parts.
 screen.addEventListener("input", e => {
   const field = e.target.dataset.field;
   if (!field) return;
+  const before = snapshot();
   const day = getDay(data, viewKey);
   if (field.startsWith("journal.")) day.journal[field.split(".")[1]] = e.target.value;
   else if (e.target.type === "number" || "num" in e.target.dataset) day[field] = parseNum(e.target.value);
   else day[field] = e.target.value;
   if (field === "protein" || field === "calories") day[field] = Math.max(0, Math.round(day[field] || 0));
   saveData(data);
+  // Rewards while typing, but the panel stays open so the keyboard doesn't jump.
+  const r = e.target.getBoundingClientRect();
+  rewardChange(before, { x: r.right - 30, y: r.top });
   updateLive();
 });
 
@@ -393,7 +494,8 @@ document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest("button[data-tab]");
   if (!b) return;
   tab = b.dataset.tab;
-  if (tab === "today") { viewKey = todayKey(); openSteps = null; }
+  if (tab === "today") { viewKey = todayKey(); sheet = null; }
+  if (tab !== "today") { sheet = null; document.body.classList.remove("sheet-open"); }
   if (tab === "review") reviewWeek = null;
   render();
   window.scrollTo(0, 0);
@@ -411,9 +513,11 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && todayKey() !== lastSeenToday) {
     lastSeenToday = todayKey();
     viewKey = lastSeenToday;
-    openSteps = null;
+    sheet = null;
     render();
   }
 });
 
 render();
+// Opening the app: show any trophies earned since last time.
+setTimeout(celebrateTrophies, 600);

@@ -64,7 +64,7 @@ function goalProgress(id) {
 function renderGoals() {
   const m = data.money;
   screen.innerHTML = `
-    <div class="top"><h1>Goals<span class="sub">90 days · from ${startLabel()}</span></h1></div>
+    ${climbHTML()}
 
     ${data.goals.map(g => {
       const tasks = [...g.tasks].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
