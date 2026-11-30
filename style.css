@@ -181,8 +181,11 @@ span.chip { display: inline-block; }
 .extras { margin-top: 4px; }
 
 /* ---------- inputs ---------- */
+/* iPhone Safari zooms the page when a field under 16px gets focus,
+   so every field is at least 16px. */
+input, textarea, select { font-size: 16px; }
 input[type=text], input[type=number], input[type=date] {
-  width: 100%; font: inherit; padding: 12px; min-height: 48px;
+  width: 100%; font: inherit; font-size: 16px; padding: 12px; min-height: 48px;
   border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
 }
 .journal input { background: var(--card); }
@@ -293,7 +296,7 @@ label.field input { margin-top: 4px; }
 .bar.thin { height: 8px; margin-top: 4px; }
 .chart { width: 100%; height: auto; display: block; }
 .chart .axis { font-size: 10px; fill: var(--muted); }
-textarea { font: 13px/1.4 ui-monospace, monospace; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+textarea { font: 16px/1.4 ui-monospace, monospace; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
 
 .meter-head input { width: 96px; min-height: 40px; padding: 6px 10px; font-size: 18px; font-weight: 700; text-align: right; }
 .meter-head b { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
@@ -318,7 +321,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .money-big { font-size: 22px; font-weight: 700; margin-top: 12px; }
 .money-sum { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); font-size: 14px; }
 input[type=date] {
-  width: 100%; font: inherit; padding: 12px; min-height: 48px; margin-top: 4px;
+  width: 100%; font: inherit; font-size: 16px; padding: 12px; min-height: 48px; margin-top: 4px;
   border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
 }
 button.toast { border: 0; font: inherit; font-size: 14px; font-weight: 600; }

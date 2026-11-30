@@ -93,9 +93,9 @@ function renderGoals() {
     <section class="card">
       <h2>Money target</h2>
       <div class="row2">
-        <label class="field">Monthly need (€) <input type="number" inputmode="decimal" id="m-monthlyNeed" data-money="monthlyNeed" value="${m.monthlyNeed ?? ""}" placeholder="Rent, food, phone…"></label>
-        <label class="field">Savings goal (€) <input type="number" inputmode="decimal" id="m-savingsGoal" data-money="savingsGoal" value="${m.savingsGoal ?? ""}"></label>
-        <label class="field">Saved now (€) <input type="number" inputmode="decimal" id="m-saved" data-money="saved" value="${m.saved ?? ""}"></label>
+        <label class="field">Monthly need (€) <input type="text" inputmode="decimal" autocomplete="off" id="m-monthlyNeed" data-money="monthlyNeed" value="${m.monthlyNeed ?? ""}" placeholder="Rent, food, phone…"></label>
+        <label class="field">Savings goal (€) <input type="text" inputmode="decimal" autocomplete="off" id="m-savingsGoal" data-money="savingsGoal" value="${m.savingsGoal ?? ""}"></label>
+        <label class="field">Saved now (€) <input type="text" inputmode="decimal" autocomplete="off" id="m-saved" data-money="saved" value="${m.saved ?? ""}"></label>
         <label class="field">Goal date <input type="date" id="m-goalDate" data-money="goalDate" value="${m.goalDate || ""}"></label>
       </div>
       <div id="money-calc"></div>
@@ -168,7 +168,7 @@ goalsScreen.addEventListener("submit", e => {
 goalsScreen.addEventListener("input", e => {
   const f = e.target.dataset.money;
   if (!f) return;
-  data.money[f] = f === "goalDate" ? e.target.value : (e.target.value === "" ? null : Number(e.target.value));
+  data.money[f] = f === "goalDate" ? e.target.value : parseNum(e.target.value);
   saveData(data);
   renderMoneyCalc();
 });

@@ -12,6 +12,12 @@ function defaultReviewWeek() {
   return keyToDate(today).getDay() === 0 ? monday : addDays(monday, -7);
 }
 
+// Read-only: the saved review for that week, or a blank one that is NOT saved.
+function findReview(monday) {
+  return data.reviews.find(x => x.weekStart === monday)
+    || { weekStart: monday, wentWell: "", avoided: "", adjustment: "", done: false };
+}
+// For changes: the saved review for that week, created if needed.
 function getReview(monday) {
   let r = data.reviews.find(x => x.weekStart === monday);
   if (!r) {
@@ -36,7 +42,7 @@ function currentFocus(key) {
 function renderReview() {
   if (!reviewWeek) reviewWeek = defaultReviewWeek();
   const monday = reviewWeek;
-  const r = getReview(monday);
+  const r = findReview(monday);
   const st = weekStats(monday);
   const keptPct = st.days.length ? Math.round((st.kept.length / st.days.length) * 100) : 0;
   const isNewest = monday >= mondayOf(todayKey());
@@ -74,8 +80,8 @@ function renderReview() {
       <textarea id="rv-avoided" data-review="avoided" rows="3" placeholder="Be honest. What did you skip or put off, and why?">${esc(r.avoided)}</textarea>
       <label class="field" for="rv-adjustment">One adjustment for next week</label>
       <textarea id="rv-adjustment" data-review="adjustment" rows="2" placeholder="One small, concrete change">${esc(r.adjustment)}</textarea>
-      <button class="btn ${r.done ? "" : "primary"}" data-rv="finish" style="width:100%;margin-top:12px">${r.done ? "Review saved · tap to edit again" : "Finish review"}</button>
-      <p class="note" style="margin-top:8px">Your adjustment shows on the Today screen all next week.</p>
+      <button class="btn ${r.done ? "" : "primary"}" data-rv="finish" style="width:100%;margin-top:12px">${r.done ? "Save changes" : "Finish review"}</button>
+      <p class="note" style="margin-top:8px">${r.done ? `Reviewed on ${shortDate(r.reviewedOn || monday)}. Changes save as you type.` : "Your adjustment shows on the Today screen all next week."}</p>
     </section>
 
     ${past.length ? `
@@ -118,9 +124,10 @@ document.getElementById("screen").addEventListener("click", e => {
   else if (what === "open") reviewWeek = el.dataset.week;
   else if (what === "copy") { weekViewStart = reviewWeek; return copyWeek(); }
   else if (what === "finish") {
+    // Tapping again only re-saves; it never takes the review back to unfinished.
+    if (!hasText(findReview(reviewWeek))) return toast("Answer at least one question first");
     const r = getReview(reviewWeek);
-    if (r.done) r.done = false;
-    else if (!hasText(r)) return toast("Answer at least one question first");
+    if (r.done) toast("Changes saved");
     else { r.done = true; r.reviewedOn = todayKey(); toast("Review saved. New week, fresh start."); }
     saveData(data);
   }
