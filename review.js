@@ -53,6 +53,8 @@ function renderReview() {
       <button class="icon-btn" data-rv="next" aria-label="Next week" ${isNewest ? "disabled" : ""}>›</button>
     </div>
 
+    ${backupNudge()}
+
     <section class="card">
       <h2>The week in numbers</h2>
       <div class="stats">
