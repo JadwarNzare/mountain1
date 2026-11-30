@@ -5,7 +5,7 @@
 // 1. Saving and loading
 // ---------------------------------------------------------------
 // All data lives in ONE object, saved in the phone's localStorage
-// under this key. Export/import (step 6) will save/load this object.
+// under this key. Backup export/import saves and loads this object.
 const STORAGE_KEY = "mountain1-tracker";
 
 function defaultData() {
@@ -19,7 +19,7 @@ function defaultData() {
     days: {},       // one entry per date, e.g. days["2026-11-09"] = {...}
     goals: starterGoals(),
     money: { monthlyNeed: null, savingsGoal: null, saved: null, goalDate: "" },
-    reviews: [],    // step 5
+    reviews: [],    // one Sunday review per week (review.js)
   };
 }
 
@@ -44,10 +44,22 @@ function loadData() {
       const base = defaultData();
       const merged = { ...base, ...saved, settings: { ...base.settings, ...saved.settings }, money: { ...base.money, ...saved.money } };
       if (!merged.goals || !merged.goals.length) merged.goals = base.goals;
+      tidyData(merged);
       return merged;
     }
   } catch (e) { /* storage blocked or broken: start fresh */ }
   return defaultData();
+}
+
+// Clean up old saved data: drop the retired cold-shower field and any
+// blank days or reviews that were created just by looking at a screen.
+function tidyData(data) {
+  for (const key in data.days) {
+    const day = data.days[key];
+    if (day && day.ritual) delete day.ritual.cold;
+    if (!day || isBlankDay(day)) delete data.days[key];
+  }
+  data.reviews = (data.reviews || []).filter(r => r.done || (r.wentWell + r.avoided + r.adjustment).trim());
 }
 
 function saveData(data) {
@@ -100,7 +112,7 @@ function planFor(key) { return WEEK_PLAN[keyToDate(key).getDay()]; }
 function emptyDay() {
   return {
     hardDay: false,          // switch a weekday to floor mode (long job day)
-    ritual: { phone: false, breath: false, cold: false, breakfast: false },
+    ritual: { phone: false, breath: false, breakfast: false },
     journal: { grateful: "", who: "", priority: "" },
     protein: 0, calories: 0,
     weight: null, sleep: null,
@@ -126,6 +138,24 @@ function getDay(data, key) {
   return day;
 }
 
+// Same as getDay, but only for READING: a day with no record gets a
+// blank stand-in that is NOT saved. Screens that only look at days
+// (Week, Review, browsing back on Today) use this so they don't fill
+// storage with empty records. Use getDay when you change a day.
+function readDay(data, key) {
+  return data.days[key] ? getDay(data, key) : emptyDay();
+}
+
+// True when a saved day holds nothing beyond the defaults.
+function isBlankDay(day) {
+  const base = emptyDay();
+  return Object.keys(base).every(k => {
+    const v = day[k] ?? base[k];
+    if (base[k] && typeof base[k] === "object") return Object.keys(base[k]).every(s => (v[s] ?? base[k][s]) === base[k][s]);
+    return v === base[k];
+  });
+}
+
 // Is this a floor day? Saturday always, or any day you flag as hard.
 function isFloorDay(key, day) {
   return Boolean(planFor(key).floor || day.hardDay);
@@ -144,7 +174,7 @@ function journalLines(day) {
 }
 
 function requirements(data, key) {
-  const day = getDay(data, key);
+  const day = readDay(data, key);
   const plan = planFor(key);
   const floor = isFloorDay(key, day);
   const s = data.settings;

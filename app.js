@@ -14,6 +14,14 @@ const screen = document.getElementById("screen");
 function esc(s) {
   return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
+// Read a typed number. Accepts a comma as the decimal mark ("72,5"),
+// which is what the iPhone keypad gives in many regions.
+// Returns null for an empty or unreadable entry.
+function parseNum(text) {
+  const t = String(text ?? "").trim().replace(",", ".");
+  if (t === "" || isNaN(t)) return null;
+  return Number(t);
+}
 function niceDate(key) {
   return keyToDate(key).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 }
@@ -80,7 +88,7 @@ function nextStep(key) {
 
 // The short line under each step title.
 function stepSummary(id, key) {
-  const day = getDay(data, key);
+  const day = readDay(data, key);
   const plan = planFor(key);
   const floor = isFloorDay(key, day);
   const s = data.settings;
@@ -120,7 +128,7 @@ function ringSVG(reqs) {
 
 function renderToday() {
   const key = viewKey;
-  const day = getDay(data, key);
+  const day = readDay(data, key);
   const plan = planFor(key);
   const floor = isFloorDay(key, day);
   const s = data.settings;
@@ -160,8 +168,8 @@ function renderToday() {
       </div>
       ${floor ? "" : check(day.ritual.breakfast, "ritual.breakfast", "Big breakfast")}
       <div class="row2 extras">
-        <label class="field">Sleep last night <input type="number" inputmode="decimal" step="0.5" id="f-sleep" data-field="sleep" value="${day.sleep ?? ""}" placeholder="hours"></label>
-        <label class="field">Weight <input type="number" inputmode="decimal" step="0.1" id="f-weight" data-field="weight" value="${day.weight ?? ""}" placeholder="kg, optional"></label>
+        <label class="field">Sleep last night <input type="text" inputmode="decimal" autocomplete="off" id="f-sleep" data-field="sleep" data-num value="${day.sleep ?? ""}" placeholder="hours"></label>
+        <label class="field">Weight <input type="text" inputmode="decimal" autocomplete="off" id="f-weight" data-field="weight" data-num value="${day.weight ?? ""}" placeholder="kg, optional"></label>
       </div>`,
     training: plan.type === "rest"
       ? `<p class="note">Saturday is the restaurant from 12:00 to 22:00. Eat well, stretch tonight, and you're done.</p>`
@@ -287,14 +295,6 @@ function updateLive() {
   });
 }
 
-// ---------------------------------------------------------------
-// Placeholder screens (built in the next steps)
-// ---------------------------------------------------------------
-function renderSoon(title, step) {
-  screen.innerHTML = `<div class="top"><h1>${title}</h1></div>
-    <section class="card"><div class="muted">Coming in step ${step}.</div></section>`;
-}
-
 function render() {
   document.querySelectorAll(".tabs button").forEach(b => {
     b.classList.toggle("active", b.dataset.tab === tab);
@@ -313,7 +313,6 @@ screen.addEventListener("click", e => {
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const [what, a, b] = el.dataset.action.split(".");
-  const day = getDay(data, viewKey);
   const before = stepState(viewKey);
 
   if (what !== "set") editing = null;
@@ -328,6 +327,15 @@ screen.addEventListener("click", e => {
     renderToday();
     return;
   }
+  if (what === "set") {
+    // Show a number field in place of the number (pop-up boxes don't work everywhere).
+    editing = a;
+    renderToday();
+    const input = document.getElementById("edit-" + a);
+    input.focus(); input.select();
+    return;
+  }
+  const day = getDay(data, viewKey);   // a real change: now the day gets a saved record
   if (what === "hardDay") day.hardDay = !day.hardDay;
   else if (what === "eveningJournal") day.eveningJournal = !day.eveningJournal;
   else if (what === "ritual") day.ritual[a] = !day.ritual[a];
@@ -345,14 +353,6 @@ screen.addEventListener("click", e => {
     if (i === -1) return toast("Nothing to undo");
     day[a] = Math.max(0, day[a] - undoStack[i].amount);
     undoStack.splice(i, 1);
-  }
-  else if (what === "set") {
-    // Show a number field in place of the number (pop-up boxes don't work everywhere).
-    editing = a;
-    renderToday();
-    const input = document.getElementById("edit-" + a);
-    input.focus(); input.select();
-    return;
   }
   saveData(data);
 
@@ -376,7 +376,7 @@ screen.addEventListener("input", e => {
   if (!field) return;
   const day = getDay(data, viewKey);
   if (field.startsWith("journal.")) day.journal[field.split(".")[1]] = e.target.value;
-  else if (e.target.type === "number") day[field] = e.target.value === "" ? null : Number(e.target.value);
+  else if (e.target.type === "number" || "num" in e.target.dataset) day[field] = parseNum(e.target.value);
   else day[field] = e.target.value;
   if (field === "protein" || field === "calories") day[field] = Math.max(0, Math.round(day[field] || 0));
   saveData(data);

@@ -28,7 +28,7 @@ function weekStats(monday) {
   const today = todayKey();
   const keys = weekKeys(monday);
   const counted = keys.filter(k => k <= today);          // days that have happened (incl. today)
-  const days = counted.map(k => ({ key: k, day: getDay(data, k), reqs: requirements(data, k), plan: planFor(k) }));
+  const days = counted.map(k => ({ key: k, day: readDay(data, k), reqs: requirements(data, k), plan: planFor(k) }));
 
   const kept = days.filter(d => d.reqs.every(r => r.done));
   const floorDays = days.filter(d => isFloorDay(d.key, d.day));
@@ -100,7 +100,7 @@ function renderWeek() {
   }).join("");
   const keptRow = st.keys.map(k => {
     if (k > todayKey()) return `<div class="gc future"></div>`;
-    const floor = isFloorDay(k, getDay(data, k));
+    const floor = isFloorDay(k, readDay(data, k));
     return `<div class="gc kept-cell ${isKept(data, k) ? "on" : ""}">${floor ? "F" : ""}</div>`;
   }).join("");
 
