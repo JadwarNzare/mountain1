@@ -179,3 +179,9 @@ function isKept(data, key) {
 function programDay(data, key) {
   return daysBetween(data.settings.startDate, key) + 1;
 }
+
+// The start date as words: "Mon 9 Nov", or "Monday 9 November" when long.
+function startLabel(long = false) {
+  return keyToDate(data.settings.startDate).toLocaleDateString("en-GB",
+    long ? { weekday: "long", day: "numeric", month: "long" } : { weekday: "short", day: "numeric", month: "short" });
+}

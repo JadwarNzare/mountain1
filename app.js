@@ -132,7 +132,7 @@ function renderToday() {
 
   // "Day X of 90" or a countdown before the start.
   let counter;
-  if (n < 1) counter = `Starts Monday 9 Nov · ${1 - n} day${1 - n === 1 ? "" : "s"} to go`;
+  if (n < 1) counter = `Starts ${startLabel()} · ${1 - n} day${1 - n === 1 ? "" : "s"} to go`;
   else if (n <= 90) counter = `Day ${n} of 90`;
   else counter = `90 days done · day ${n}`;
 
@@ -229,7 +229,7 @@ function renderToday() {
       <svg class="ridge" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 44 L60 30 L95 40 L150 12 L190 32 L230 22 L290 46 L330 34 L400 48 L400 60 Z"/></svg>
     </header>
 
-    ${n < 1 && isToday ? `<div class="banner calm">Practice week. Get used to logging. The 90 days start Monday 9 November.</div>` : ""}
+    ${n < 1 && isToday ? `<div class="banner calm">Practice week. Get used to logging. The 90 days start ${startLabel(true)}.</div>` : ""}
     ${showNeverMissTwice ? `<div class="banner">Today counts. Never miss twice.</div>` : ""}
     ${currentFocus(key) ? `<div class="focus"><span class="eyebrow">This week's focus</span>${esc(currentFocus(key))}</div>` : ""}
 

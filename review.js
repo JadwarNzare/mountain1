@@ -93,6 +93,8 @@ function renderReview() {
       }).join("")}
     </section>` : ""}
 
+    ${settingsCard()}
+
     ${backupCard()}
   `;
 }
