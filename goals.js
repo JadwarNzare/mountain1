@@ -47,7 +47,7 @@ function goalProgress(id) {
     const practised = loggedKeys.filter(k => { const c = data.days[k].copy || {}; return c.read || c.write || c.idea; }).length;
     const learn = loggedKeys.reduce((sum, k) => sum + (Number(data.days[k].learningMin) || 0), 0);
     const n = programDay(data, today);
-    if (n < 1) return "The 90 days start Monday 9 November.";
+    if (n < 1) return `The 90 days start ${startLabel(true)}.`;
     return `Copywriting practised ${practised} of ${Math.min(n, 90)} days · ${fmt(learn / 60, 1)} h learning`;
   }
   if (id === "stability") {
@@ -64,7 +64,7 @@ function goalProgress(id) {
 function renderGoals() {
   const m = data.money;
   screen.innerHTML = `
-    <div class="top"><h1>Goals<span class="sub">90 days · from Monday 9 Nov</span></h1></div>
+    <div class="top"><h1>Goals<span class="sub">90 days · from ${startLabel()}</span></h1></div>
 
     ${data.goals.map(g => {
       const tasks = [...g.tasks].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
