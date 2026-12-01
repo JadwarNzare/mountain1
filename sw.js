@@ -3,7 +3,7 @@
 // Strategy: show the saved copy straight away, and quietly fetch a fresh
 // copy in the background. Updates appear the next time you open the app.
 // Change VERSION whenever the list of files changes.
-const VERSION = "m1-v5";
+const VERSION = "m1-v6";
 const FILES = [
   "./", "index.html", "style.css", "data.js", "week.js", "rewards.js", "goals.js", "backup.js", "settings.js", "review.js", "app.js",
   "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",

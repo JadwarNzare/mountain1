@@ -10,6 +10,8 @@ function settingsCard() {
         <label class="field">Protein target (g) <input type="number" inputmode="numeric" min="1" step="1" id="s-proteinTarget" data-setting="proteinTarget" value="${s.proteinTarget}"></label>
         <label class="field">Calorie target (kcal) <input type="number" inputmode="numeric" min="1" step="50" id="s-calorieTarget" data-setting="calorieTarget" value="${s.calorieTarget}"></label>
       </div>
+      <label class="field">My why <small>read every morning</small>
+        <textarea id="s-why" data-setting="why" rows="9">${esc(s.why || "")}</textarea></label>
       <label class="field">Day 1 of the 90 days <input type="date" id="s-startDate" data-setting="startDate" value="${s.startDate}"></label>
       <p class="note" style="margin-top:8px">${startNote()}</p>
     </section>`;
@@ -29,6 +31,11 @@ document.getElementById("screen").addEventListener("change", e => {
   const f = e.target.dataset.setting;
   if (!f) return;
   const v = e.target.value;
+  if (f === "why") {
+    data.settings.why = v.trim();
+    saveData(data);
+    return toast("Your why is saved");
+  }
   if (f === "startDate") {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { e.target.value = data.settings.startDate; return toast("Pick a start date"); }
     data.settings.startDate = v;

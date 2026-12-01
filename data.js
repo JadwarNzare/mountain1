@@ -15,6 +15,7 @@ function defaultData() {
       startDate: "2026-11-09",   // Day 1 of the 90 days (Monday)
       proteinTarget: 170,        // grams
       calorieTarget: 3500,       // kcal
+      why: "",                   // your why: lives only on your phone (set in the app)
     },
     days: {},       // one entry per date, e.g. days["2026-11-09"] = {...}
     goals: starterGoals(),
@@ -95,16 +96,37 @@ function todayKey() { return dateKey(new Date()); }
 // ---------------------------------------------------------------
 // Index = JavaScript day number: 0 = Sunday ... 6 = Saturday.
 // type: "gym" | "bjj" | "rest".  floor: true = floor day by default.
+// restNote: what a rest day is for. blocks: fixed times for the paper planner.
+//
+// The plan changed on 1 December 2026 (3 gym days + BJJ, built around the
+// job). Days before that keep the old plan, so your history stays honest.
+const PLAN_CHANGE = "2026-12-01";
+const JOB = "Job 08:30–17:00";
 const WEEK_PLAN = [
+  { day: "Sunday",    type: "rest", workout: "Rest day", other: "Weekly review · plan the week · meal prep",
+    restNote: "Rest and recharge. Do your Sunday review, plan the week and prep food for the car." },
+  { day: "Monday",    type: "bjj",  workout: "BJJ 18:00–19:00", other: JOB },
+  { day: "Tuesday",   type: "gym",  workout: "Gym A · Upper + calves/forearms", other: JOB + " · gym after work" },
+  { day: "Wednesday", type: "rest", workout: "Rest day", other: JOB,
+    restNote: "Recovery day. An easy 20-minute walk is a bonus, not a must." },
+  { day: "Thursday",  type: "gym",  workout: "Gym B · Lower + calves/forearms", other: JOB + " · gym after work" },
+  { day: "Friday",    type: "gym",  workout: "Gym C · Pull + arms + calves/forearms (morning)", other: "Restaurant 16:00–22:00" },
+  { day: "Saturday",  type: "rest", workout: "Rest day", other: "Restaurant 12:00–22:00", floor: true,
+    restNote: "Restaurant from 12:00 to 22:00. Resting is the plan. Eat well and stretch tonight." },
+];
+const OLD_WEEK_PLAN = [
   { day: "Sunday",    type: "gym",  workout: "Legs + calves/forearms", other: "Weekly review, plan the week" },
   { day: "Monday",    type: "bjj",  workout: "BJJ 18:00–19:00",        other: "Job" },
   { day: "Tuesday",   type: "gym",  workout: "Upper + calves/forearms", other: "Job" },
   { day: "Wednesday", type: "gym",  workout: "Lower",                  other: "Job" },
   { day: "Thursday",  type: "gym",  workout: "Push + calves/forearms",  other: "Job" },
   { day: "Friday",    type: "gym",  workout: "Pull (morning)",          other: "Restaurant 16:00–22:00" },
-  { day: "Saturday",  type: "rest", workout: "Rest — 10h on your feet", other: "Restaurant 12:00–22:00", floor: true },
+  { day: "Saturday",  type: "rest", workout: "Rest — 10h on your feet", other: "Restaurant 12:00–22:00", floor: true,
+    restNote: "Restaurant from 12:00 to 22:00. Resting is the plan. Eat well and stretch tonight." },
 ];
-function planFor(key) { return WEEK_PLAN[keyToDate(key).getDay()]; }
+function planFor(key) {
+  return (key < PLAN_CHANGE ? OLD_WEEK_PLAN : WEEK_PLAN)[keyToDate(key).getDay()];
+}
 
 // ---------------------------------------------------------------
 // 4. One day's record
@@ -112,8 +134,12 @@ function planFor(key) { return WEEK_PLAN[keyToDate(key).getDay()]; }
 function emptyDay() {
   return {
     hardDay: false,          // switch a weekday to floor mode (long job day)
-    ritual: { phone: false, breath: false, breakfast: false },
-    journal: { grateful: "", who: "", priority: "" },
+    ritual: { why: false, phone: false, breath: false, breakfast: false },
+    // Morning journal (from 1 Dec): who I'm becoming, 3 thanks, big three, reminder.
+    // grateful/who/priority are the old 3-line journal, kept for older days.
+    journal: { grateful: "", who: "", priority: "",
+               becoming: "", thanks: ["", "", ""], big: ["", "", ""], bigDone: [false, false, false],
+               reminder: "", onPaper: false },
     protein: 0, calories: 0,
     weight: null, sleep: null,
     training: "",            // "" | "full" | "floor"
@@ -151,7 +177,7 @@ function isBlankDay(day) {
   const base = emptyDay();
   return Object.keys(base).every(k => {
     const v = day[k] ?? base[k];
-    if (base[k] && typeof base[k] === "object") return Object.keys(base[k]).every(s => (v[s] ?? base[k][s]) === base[k][s]);
+    if (base[k] && typeof base[k] === "object") return Object.keys(base[k]).every(s => JSON.stringify(v[s] ?? base[k][s]) === JSON.stringify(base[k][s]));
     return v === base[k];
   });
 }
@@ -173,6 +199,37 @@ function journalLines(day) {
   return ["grateful", "who", "priority"].filter(k => day.journal[k].trim()).length;
 }
 
+// The new morning journal. Written in the app, or ticked "written in my notebook".
+function journalParts(day) {
+  const j = day.journal, has = t => Boolean((t || "").trim());
+  return {
+    becoming: has(j.becoming),
+    thanks: (j.thanks || []).filter(has).length,
+    big: (j.big || []).filter(has).length,
+    reminder: has(j.reminder),
+  };
+}
+function journalFull(day) {
+  if (day.journal.onPaper) return true;
+  const p = journalParts(day);
+  return p.becoming && p.thanks === 3 && p.big >= 1 && p.reminder;
+}
+function journalAny(day) {
+  if (day.journal.onPaper) return true;
+  const p = journalParts(day);
+  return p.becoming || p.thanks > 0 || p.big > 0 || p.reminder;
+}
+// The morning ritual items for a day (new rules from PLAN_CHANGE, old before).
+function ritualItems(key, day) {
+  const r = day.ritual, floor = isFloorDay(key, day);
+  if (key < PLAN_CHANGE) {
+    const lines = journalLines(day);
+    return floor ? [r.phone, r.breath, lines >= 1] : [r.phone, r.breath, lines === 3, r.breakfast];
+  }
+  return floor ? [r.why, r.phone, r.breath, journalAny(day)]
+               : [r.why, r.phone, r.breath, journalFull(day), r.breakfast];
+}
+
 function requirements(data, key) {
   const day = readDay(data, key);
   const plan = planFor(key);
@@ -180,8 +237,7 @@ function requirements(data, key) {
   const s = data.settings;
   const r = day.ritual;
 
-  const ritualFull = r.phone && r.breath && journalLines(day) === 3 && r.breakfast;
-  const ritualFloor = r.phone && r.breath && journalLines(day) >= 1;
+  const ritualDone = ritualItems(key, day).every(Boolean);
 
   let trainingDone;
   if (plan.type === "rest") trainingDone = true;            // resting IS the plan
@@ -189,7 +245,7 @@ function requirements(data, key) {
   else trainingDone = day.training === "full";
 
   return [
-    { id: "ritual",   label: floor ? "Morning ritual (floor)" : "Morning ritual", done: floor ? ritualFloor : ritualFull },
+    { id: "ritual",   label: floor ? "Morning ritual (floor)" : "Morning ritual", done: ritualDone },
     { id: "training", label: plan.type === "rest" ? "Rest day" : (floor ? "Training (short counts)" : "Training"), done: trainingDone },
     { id: "protein",  label: `Protein ${s.proteinTarget} g`,  done: day.protein >= s.proteinTarget },
     { id: "calories", label: `Calories ${s.calorieTarget}`,   done: day.calories >= s.calorieTarget },

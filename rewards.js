@@ -37,6 +37,7 @@ function dayMeters(key) {
   if (day.idea.trim()) extras += 5;
   if (day.energy) extras += 2;
   if (day.mood) extras += 2;
+  extras += (day.journal.bigDone || []).filter((d, i) => d && (day.journal.big[i] || "").trim()).length * 5;
   extras += Math.min(10, Math.floor((day.learningMin || 0) / 15) * 5);
   return { total: reqM + bonus + extras, reqs: reqM, bonus, extras };
 }

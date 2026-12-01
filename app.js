@@ -87,9 +87,8 @@ function stepSummary(id, key) {
   const s = data.settings;
   const r = day.ritual;
   if (id === "ritual") {
-    const lines = journalLines(day);
-    if (floor) return `${[r.phone, r.breath, lines >= 1].filter(Boolean).length} of 3 · floor`;
-    return `${[r.phone, r.breath, lines === 3, r.breakfast].filter(Boolean).length} of 4`;
+    const items = ritualItems(key, day);
+    return `${items.filter(Boolean).length} of ${items.length}${floor ? " · floor" : ""}`;
   }
   if (id === "training") {
     if (plan.type === "rest") return "Recover today";
@@ -214,10 +213,12 @@ function renderToday() {
     ${currentFocus(key) ? `<div class="focus"><span class="eyebrow">This week's focus</span>${esc(currentFocus(key))}</div>` : ""}
 
     <div class="plan-strip">
-      <span>${icon(plan.type === "rest" ? "moon" : "dumbbell")}<b>${plan.type === "rest" ? "Rest day" : plan.workout}</b> · ${plan.other}</span>
+      <span>${icon(plan.type === "rest" ? "moon" : "dumbbell")}<span class="ps-text"><b>${plan.type === "rest" ? "Rest day" : plan.workout}</b><small>${plan.other}</small></span></span>
       ${plan.floor ? `<span class="chip gold">Floor day</span>`
         : `<button class="chip ${day.hardDay ? "gold" : ""}" data-action="hardDay" aria-pressed="${day.hardDay}">${day.hardDay ? "Hard day" : "Hard day?"}</button>`}
     </div>
+
+    ${key >= PLAN_CHANGE ? bigThreeHTML(day) : ""}
 
     <div class="tile-grid" id="tiles">${tilesHTML(key)}</div>
 
@@ -235,6 +236,66 @@ function renderToday() {
   sheetFresh = false;
 }
 
+// Your big three as a checklist on Today, plus today's reminder.
+function bigThreeHTML(day) {
+  const j = day.journal;
+  const tasks = j.big.map((t, i) => ({ t: t.trim(), i })).filter(x => x.t);
+  const reminder = j.reminder.trim();
+  if (!tasks.length && !reminder) {
+    return `<button class="big3 empty" data-action="open.ritual">
+      <span class="eyebrow">My big three</span>
+      <span>Write today's 3 most important tasks in your morning journal. They show up here to tick off.</span></button>`;
+  }
+  return `
+    <section class="big3" id="big3">
+      ${tasks.length ? `<div class="big3-head"><span class="eyebrow">My big three</span><small>+5 m each</small></div>
+      ${tasks.map(({ t, i }) => `
+        <button class="big3-task ${j.bigDone[i] ? "on" : ""}" data-action="bigdone.${i}" aria-pressed="${j.bigDone[i]}">
+          <span class="box">${j.bigDone[i] ? icon("check") : ""}</span><span>${esc(t)}</span></button>`).join("")}` : ""}
+      ${reminder ? `<div class="reminder"><span class="eyebrow">Today's reminder</span>${esc(reminder)}</div>` : ""}
+    </section>`;
+}
+
+// Your why, full screen. Reading it ticks the first step of the morning ritual.
+function showWhy() {
+  const text = (data.settings.why || "").trim();
+  document.querySelectorAll(".why-screen").forEach(w => w.remove());
+  const w = document.createElement("div");
+  w.className = "why-screen";
+  w.setAttribute("role", "dialog");
+  w.innerHTML = `
+    <div class="why-inner">
+      <div class="eyebrow">My why</div>
+      ${text ? text.split(/\n\s*\n/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("") + `
+      <button class="btn primary" data-why="read">I read it</button>` : `
+      <p>Write or paste your why here, once. It stays on this phone only. You can change it later under Review → Settings.</p>
+      <textarea id="why-first" rows="10" placeholder="I choose to become…"></textarea>
+      <button class="btn primary" data-why="save">Save my why</button>`}
+      <button class="btn why-later" data-why="close">Close</button>
+    </div>`;
+  w.addEventListener("click", e => {
+    const b = e.target.closest("[data-why]");
+    if (!b) return;
+    if (b.dataset.why === "save") {
+      const t = w.querySelector("#why-first").value.trim();
+      if (!t) return toast("Write your why first");
+      data.settings.why = t;
+      saveData(data);
+      w.remove();
+      return showWhy();   // show it properly, then "I read it"
+    }
+    w.remove();
+    if (b.dataset.why !== "read") return;
+    const before = snapshot();
+    getDay(data, viewKey).ritual.why = true;
+    saveData(data);
+    const r = b.getBoundingClientRect();
+    rewardChange(before, { x: r.left + r.width / 2, y: r.top });
+    renderToday();
+  });
+  document.body.appendChild(w);
+}
+
 // The panel that slides up when you tap a tile.
 function sheetHTML(id, key, day, plan, floor) {
   const st = todaySteps(key).find(x => x.id === id);
@@ -245,7 +306,7 @@ function sheetHTML(id, key, day, plan, floor) {
        <span class="check-label">${label}${note ? `<small>${note}</small>` : ""}</span>
      </button>`;
   const bodies = {
-    ritual: `
+    ritual: (key < PLAN_CHANGE ? `
       ${check(day.ritual.phone, "ritual.phone", "No phone for 10 minutes", "Water and vitamins first")}
       ${check(day.ritual.breath, "ritual.breath", floor ? "One calm breath" : "5 minutes of breathing")}
       <div class="journal">
@@ -253,14 +314,29 @@ function sheetHTML(id, key, day, plan, floor) {
         <input type="text" id="j-grateful" data-field="journal.grateful" value="${esc(day.journal.grateful)}" placeholder="I'm grateful for…" aria-label="Grateful for">
         <input type="text" id="j-who" data-field="journal.who" value="${esc(day.journal.who)}" placeholder="Today I want to be…" aria-label="Who I want to be today">
         <input type="text" id="j-priority" data-field="journal.priority" value="${esc(day.journal.priority)}" placeholder="My one priority…" aria-label="Today's one priority">
-      </div>
+      </div>` : `
+      ${check(day.ritual.why, "why", "Read my why", "1 minute · it opens full screen")}
+      ${check(day.ritual.phone, "ritual.phone", "No phone for 10 minutes", "Water and vitamins first")}
+      ${check(day.ritual.breath, "ritual.breath", floor ? "One calm breath" : "5 minutes of breathing")}
+      <div class="journal">
+        <div class="journal-title">Morning journal${floor ? " <small>one line is enough today</small>" : ""}</div>
+        ${check(day.journal.onPaper, "paper", "Written in my notebook", "Counts as the full journal. Type your big three below to tick them off today.")}
+        <label class="jl">1 · Who am I becoming?
+          <input type="text" id="j-becoming" data-field="journal.becoming" value="${esc(day.journal.becoming)}" placeholder="Today I choose to become a man who…"></label>
+        <div class="jl">2 · Grateful for</div>
+        ${[0, 1, 2].map(i => `<input type="text" id="j-thanks-${i}" data-field="journal.thanks.${i}" value="${esc(day.journal.thanks[i])}" placeholder="${i + 1}." aria-label="Grateful for ${i + 1}">`).join("")}
+        <div class="jl">3 · My big three <small>today's most important tasks</small></div>
+        ${[0, 1, 2].map(i => `<input type="text" id="j-big-${i}" data-field="journal.big.${i}" value="${esc(day.journal.big[i])}" placeholder="${i + 1}." aria-label="Big three task ${i + 1}">`).join("")}
+        <label class="jl">4 · Today's reminder
+          <input type="text" id="j-reminder" data-field="journal.reminder" value="${esc(day.journal.reminder)}" placeholder="Remind yourself…"></label>
+      </div>`) + `
       ${floor ? "" : check(day.ritual.breakfast, "ritual.breakfast", "Big breakfast")}
       <div class="row2 extras">
         <label class="field">Sleep <small>+2 m</small><input type="text" inputmode="decimal" autocomplete="off" id="f-sleep" data-field="sleep" data-num value="${day.sleep ?? ""}" placeholder="hours"></label>
         <label class="field">Weight <small>+3 m</small><input type="text" inputmode="decimal" autocomplete="off" id="f-weight" data-field="weight" data-num value="${day.weight ?? ""}" placeholder="kg"></label>
       </div>`,
     training: plan.type === "rest"
-      ? `<p class="note big-note">Restaurant from 12:00 to 22:00. Resting is the plan, so this one is already done. Eat well and stretch tonight.</p>`
+      ? `<p class="note big-note">${plan.restNote || "Resting is the plan."} This one is already done.</p>`
       : `<div class="plan-title-sheet">${plan.workout}</div>
          <div class="choice">
            <button data-action="training.full" class="${day.training === "full" ? "on" : ""}">${icon("check")}Full session</button>
@@ -339,11 +415,11 @@ function updateLive() {
 }
 
 // A small cheer at the top of the screen when a step is finished.
-function cheer(title, line) {
+function cheer(title, line, meters = 10) {
   document.querySelectorAll(".cheer").forEach(c => c.remove());
   const c = document.createElement("div");
   c.className = "cheer";
-  c.innerHTML = `<b>${title} · +10 m</b><span>${line}</span>`;
+  c.innerHTML = `<b>${title}${meters ? ` · +${meters} m` : ""}</b><span>${line}</span>`;
   document.body.appendChild(c);
   setTimeout(() => c.remove(), 2600);
 }
@@ -423,6 +499,7 @@ screen.addEventListener("click", e => {
   }
   if (what === "open") { sheet = a; sheetFresh = true; renderToday(); return; }
   if (what === "close") { sheet = null; renderToday(); return; }
+  if (what === "why") { showWhy(); return; }
   if (what === "climb") { tab = "goals"; render(); window.scrollTo(0, 0); return; }
   if (what === "set") {
     // Show a number field in place of the number (pop-up boxes don't work everywhere).
@@ -438,6 +515,14 @@ screen.addEventListener("click", e => {
   else if (what === "eveningJournal") day.eveningJournal = !day.eveningJournal;
   else if (what === "ritual") day.ritual[a] = !day.ritual[a];
   else if (what === "copy") day.copy[a] = !day.copy[a];
+  else if (what === "paper") day.journal.onPaper = !day.journal.onPaper;
+  else if (what === "bigdone") {
+    day.journal.bigDone[a] = !day.journal.bigDone[a];
+    const filled = day.journal.big.map((t, i) => t.trim() && i).filter(i => i !== false && i !== "");
+    if (day.journal.bigDone[a] && filled.every(i => day.journal.bigDone[i])) {
+      setTimeout(() => { cheer("Big three done", "One more brick laid. That's how a builder spends a day.", 0); confetti(false); }, 50);
+    }
+  }
   else if (what === "training") day.training = day.training === a ? "" : a;   // tap again to clear
   else if (what === "scale") day[a] = day[a] === Number(b) ? null : Number(b);
   else if (what === "add") {
@@ -473,7 +558,11 @@ screen.addEventListener("input", e => {
   if (!field) return;
   const before = snapshot();
   const day = getDay(data, viewKey);
-  if (field.startsWith("journal.")) day.journal[field.split(".")[1]] = e.target.value;
+  if (field.startsWith("journal.")) {
+    const [, k, i] = field.split(".");
+    if (i !== undefined) day.journal[k][Number(i)] = e.target.value;
+    else day.journal[k] = e.target.value;
+  }
   else if (e.target.type === "number" || "num" in e.target.dataset) day[field] = parseNum(e.target.value);
   else day[field] = e.target.value;
   if (field === "protein" || field === "calories") day[field] = Math.max(0, Math.round(day[field] || 0));

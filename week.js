@@ -209,8 +209,13 @@ function weekSummaryText(monday) {
   };
   list("WINS", d => d.day.win);
   list("IDEAS", d => d.day.idea);
-  list("DAILY PRIORITIES", d => d.day.journal.priority);
-  list("WHO I WANTED TO BE", d => d.day.journal.who);
+  list("WHO I CHOSE TO BECOME", d => d.day.journal.becoming || d.day.journal.who);
+  list("BIG THREE (✓ = done)", d => {
+    const j = d.day.journal;
+    const big = (j.big || []).map((t, i) => t.trim() ? `${j.bigDone[i] ? "✓" : "·"} ${t.trim()}` : "").filter(Boolean).join("  ");
+    return big || j.priority;
+  });
+  list("REMINDERS", d => d.day.journal.reminder);
   // Add the Sunday review answers, if written.
   const r = data.reviews.find(x => x.weekStart === monday);
   if (r && (r.wentWell + r.avoided + r.adjustment).trim()) {

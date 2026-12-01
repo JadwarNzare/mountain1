@@ -19,6 +19,7 @@
   --hero-text: #eaf4f0;
   --hero-muted: #a9c4bb;
   --ring-off: rgba(234, 244, 240, .16);
+  --hero-accent: #6fd8bb;     /* bright green for text on the dark header */
   --radius: 18px;
   --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
   --font-body: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -516,3 +517,51 @@ label.field small, div.field small { font-weight: 700; color: var(--accent); mar
 .trophy small { font-size: 11px; color: var(--muted); line-height: 1.2; }
 .trophy:not(.earned) b { color: var(--muted); }
 .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 20px 4px 10px; }
+
+/* ---------- my why, morning journal, big three ---------- */
+#s-why { width: 100%; margin-top: 4px; font: inherit; font-size: 16px; line-height: 1.5; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); resize: vertical; }
+.jl { display: block; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--text); }
+.jl small { font-weight: 500; color: var(--muted); }
+.jl input { margin-top: 4px; }
+.journal .check { background: var(--card); }
+
+.why-screen {
+  position: fixed; inset: 0; z-index: 46; overflow-y: auto;
+  background: linear-gradient(170deg, var(--hero-2), var(--hero)); color: var(--hero-text);
+  padding: calc(28px + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+  animation: fade-in .35s;
+}
+.why-inner { max-width: 520px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.why-inner .eyebrow { margin-bottom: 8px; }
+.why-inner p { margin: 0 0 16px; font-family: var(--font-display); font-stretch: 90%; font-size: 21px; line-height: 1.45; font-weight: 600; text-wrap: pretty; }
+.why-inner p:last-of-type { color: var(--accent); }
+.why-inner .btn { width: 100%; margin-top: 8px; }
+.why-inner .why-later { background: transparent; border-color: rgba(255,255,255,.2); color: var(--hero-muted); }
+
+.big3 {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; margin-bottom: 12px; padding: 14px 16px;
+  border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); text-align: left;
+}
+.big3.empty { border-style: dashed; color: var(--muted); font-size: 14px; }
+.big3-head { display: flex; justify-content: space-between; align-items: baseline; }
+.big3-head small { font-size: 12px; font-weight: 700; color: var(--accent); }
+.big3-task {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px;
+  border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font-weight: 600;
+}
+.big3-task:last-of-type { border-bottom: 0; }
+.big3-task .box {
+  flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line);
+  display: grid; place-items: center; color: var(--on-accent);
+}
+.big3-task .box .ic { width: 16px; height: 16px; stroke-width: 2.6; }
+.big3-task.on .box { background: var(--accent); border-color: var(--accent); }
+.big3-task.on span:last-child { color: var(--muted); text-decoration: line-through; }
+.reminder { margin-top: 4px; padding: 10px 12px; border-radius: 12px; background: var(--gold-soft); font-weight: 600; }
+.reminder .eyebrow { display: block; color: var(--gold); margin-bottom: 2px; }
+
+.plan-strip .ps-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.plan-strip .ps-text small { font-size: 13px; color: var(--muted); }
+.alt-today, .hero .eyebrow, .why-inner .eyebrow, .cheer b, .moment-m { color: var(--hero-accent); }
+.why-inner p:last-of-type { color: var(--hero-accent); }
+#why-first { width: 100%; margin: 4px 0 8px; font: inherit; font-size: 16px; line-height: 1.5; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: var(--hero-text); }
