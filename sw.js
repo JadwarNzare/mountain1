@@ -3,14 +3,24 @@
 // Strategy: show the saved copy straight away, and quietly fetch a fresh
 // copy in the background. Updates appear the next time you open the app.
 // Change VERSION whenever the list of files changes.
-const VERSION = "m1-v6";
+const VERSION = "m1-v7";
 const FILES = [
-  "./", "index.html", "style.css", "data.js", "week.js", "rewards.js", "goals.js", "backup.js", "settings.js", "review.js", "app.js",
+  "./", "index.html", "style.css", "data.js", "week.js", "rewards.js", "goals.js", "backup.js", "settings.js", "review.js", "timeline.js", "gym.js", "app.js", "docs/program.json",
   "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // Also save every exercise picture the program lists (program.json → media),
+  // so pictures show in the gym with no signal.
+  event.waitUntil(caches.open(VERSION).then(async c => {
+    await c.addAll(FILES);
+    try {
+      const program = await (await c.match("docs/program.json")).json();
+      const pics = new Set();
+      Object.values(program.media || {}).forEach(m => (m.images || []).forEach(p => pics.add(p)));
+      await Promise.all([...pics].map(p => c.add(p).catch(() => {})));
+    } catch (e) {}
+  }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", event => {

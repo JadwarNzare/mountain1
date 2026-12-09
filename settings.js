@@ -10,6 +10,7 @@ function settingsCard() {
         <label class="field">Protein target (g) <input type="number" inputmode="numeric" min="1" step="1" id="s-proteinTarget" data-setting="proteinTarget" value="${s.proteinTarget}"></label>
         <label class="field">Calorie target (kcal) <input type="number" inputmode="numeric" min="1" step="50" id="s-calorieTarget" data-setting="calorieTarget" value="${s.calorieTarget}"></label>
       </div>
+      <p class="note" style="margin-top:6px">From ${niceDate(GYM_PLAN_CHANGE)} the calorie target comes from your program, per day (docs/program.json).</p>
       <label class="field">My why <small>read every morning</small>
         <textarea id="s-why" data-setting="why" rows="9">${esc(s.why || "")}</textarea></label>
       <label class="field">Day 1 of the 90 days <input type="date" id="s-startDate" data-setting="startDate" value="${s.startDate}"></label>

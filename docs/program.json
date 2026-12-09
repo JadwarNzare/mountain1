@@ -1,0 +1,2123 @@
+{
+  "profile": {
+    "age": 23,
+    "height_cm": 198,
+    "start_weight_kg": 85,
+    "goal": "Lean bulk: +0.2-0.4 kg/week, wider shoulders/back (V-taper), fuller upper chest, thicker neck/forearms/calves, better posture",
+    "body_notes": [
+      "Long forearms, long lower legs (high calf insertions), long neck that tapers quickly",
+      "Forward head, rounded shoulders, levator scapulae often sore",
+      "Flat upper chest under the collarbone",
+      "Dent below the ribs (lean costal margin / possible rib flare)",
+      "Thin wrists"
+    ],
+    "job": "Tyre delivery Mon-Thu 08:30-17:00 (about 150 tyres of 10-15 kg per day, lots of driving). On feet all day Saturday 09:00-17:00 (assumed).",
+    "gym": "Open 24/7, halfway on the route to work",
+    "units": {
+      "weight": "kg",
+      "length": "cm",
+      "energy": "kcal"
+    }
+  },
+  "training_rules": {
+    "rest_seconds": {
+      "compound": [
+        120,
+        180
+      ],
+      "isolation": [
+        60,
+        90
+      ]
+    },
+    "effort": {
+      "compound_rir": [
+        1,
+        3
+      ],
+      "isolation_rir": [
+        0,
+        1
+      ]
+    },
+    "tempo": "2-3 s down, short pause in the stretch, controlled up",
+    "progression": "Double progression: keep the weight until every set hits the top of the rep range, then add the smallest weight step and restart near the bottom of the range",
+    "lengthened_partials": "Last set of calves, leg extensions and lateral raises: add 5-10 half reps in the stretched position after full reps fail",
+    "volume": "10-14 hard sets per muscle per week; priority muscles (side delts, lats, upper chest, calves) build to 16-20",
+    "deload": "Every 6-8 weeks, or after 2 sessions in a row of dropping lifts: one week at half the sets",
+    "warmup": [
+      "5 min bike",
+      "Open book 1x8/side",
+      "Couch stretch 30 s/side",
+      "Band pull-aparts 1x15",
+      "2-3 ramp-up sets of the first exercise"
+    ],
+    "weight_step_kg": 2.5
+  },
+  "workouts": {
+    "upper_a": {
+      "name": "Upper A - upper chest, width, lower traps",
+      "duration_min": [
+        60,
+        75
+      ],
+      "notes": "Day after jiu-jitsu: no direct neck work, use straps on rows and pulldowns",
+      "exercises": [
+        {
+          "name": "Incline dumbbell press (15-30 deg)",
+          "sets": 3,
+          "reps": [
+            6,
+            10
+          ],
+          "rest_s": [
+            120,
+            180
+          ],
+          "type": "compound",
+          "muscles": [
+            "upper chest",
+            "front delts",
+            "triceps"
+          ],
+          "cues": "Shoulder blades back and down, chest up; lower to just below the collarbone, 1 s pause; elbows 45-60 deg",
+          "alternatives": [
+            "Incline Smith press",
+            "Incline machine press"
+          ],
+          "step_kg": 2,
+          "video": ""
+        },
+        {
+          "name": "Chest-supported row",
+          "sets": 3,
+          "reps": [
+            8,
+            12
+          ],
+          "rest_s": [
+            120,
+            120
+          ],
+          "type": "compound",
+          "muscles": [
+            "upper back",
+            "lats",
+            "rhomboids"
+          ],
+          "cues": "Start each rep by pulling shoulder blades back and down; straps",
+          "alternatives": [
+            "T-bar row (chest supported)",
+            "Incline dumbbell row"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Lat pulldown",
+          "sets": 3,
+          "reps": [
+            8,
+            12
+          ],
+          "rest_s": [
+            120,
+            120
+          ],
+          "type": "compound",
+          "muscles": [
+            "lats"
+          ],
+          "cues": "Full stretch at the top",
+          "alternatives": [
+            "Assisted pull-up",
+            "Single-arm cable pulldown"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Low-to-high cable fly",
+          "sets": 3,
+          "reps": [
+            10,
+            15
+          ],
+          "rest_s": [
+            90,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "upper chest"
+          ],
+          "cues": "One light feel-it set first",
+          "alternatives": [
+            "Incline dumbbell fly"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Lateral raise",
+          "sets": 4,
+          "reps": [
+            12,
+            20
+          ],
+          "rest_s": [
+            60,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "side delts"
+          ],
+          "cues": "Partials on the last set",
+          "alternatives": [
+            "Cable lateral raise",
+            "Machine lateral raise"
+          ],
+          "step_kg": 2,
+          "video": ""
+        },
+        {
+          "name": "Face pull",
+          "sets": 3,
+          "reps": [
+            12,
+            15
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "rear delts",
+            "upper back"
+          ],
+          "cues": "Pull to the forehead, elbows high",
+          "alternatives": [
+            "Band pull-apart"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Cable or prone Y-raise",
+          "sets": 2,
+          "reps": [
+            12,
+            15
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "lower traps"
+          ],
+          "cues": "Light weight, shoulder blades down",
+          "alternatives": [
+            "Prone incline Y-raise with dumbbells"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Overhead cable triceps extension",
+          "sets": 3,
+          "reps": [
+            10,
+            15
+          ],
+          "rest_s": [
+            90,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "triceps"
+          ],
+          "cues": "",
+          "alternatives": [
+            "Cable pushdown"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Incline dumbbell curl",
+          "sets": 3,
+          "reps": [
+            10,
+            15
+          ],
+          "rest_s": [
+            90,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "biceps"
+          ],
+          "cues": "",
+          "alternatives": [
+            "Cable curl",
+            "Preacher curl"
+          ],
+          "step_kg": 2,
+          "video": ""
+        }
+      ]
+    },
+    "lower_a": {
+      "name": "Lower A - quads, calves, core, forearms",
+      "duration_min": [
+        60,
+        75
+      ],
+      "notes": "Work day afterwards: RDLs stop 2-3 reps short of failure",
+      "exercises": [
+        {
+          "name": "Hack squat or leg press",
+          "sets": 3,
+          "reps": [
+            6,
+            10
+          ],
+          "rest_s": [
+            180,
+            180
+          ],
+          "type": "compound",
+          "muscles": [
+            "quads",
+            "glutes"
+          ],
+          "cues": "Deep and controlled; heels elevated if squatting",
+          "alternatives": [
+            "Pendulum squat",
+            "Heels-elevated leg press"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Romanian deadlift",
+          "sets": 3,
+          "reps": [
+            6,
+            10
+          ],
+          "rest_s": [
+            180,
+            180
+          ],
+          "type": "compound",
+          "muscles": [
+            "hamstrings",
+            "glutes",
+            "erector spinae"
+          ],
+          "cues": "Hips back, feel the hamstring stretch; stop 2-3 reps short (work day)",
+          "alternatives": [
+            "Block pull 5-8 cm",
+            "Trap-bar deadlift"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Seated leg curl",
+          "sets": 3,
+          "reps": [
+            10,
+            15
+          ],
+          "rest_s": [
+            90,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "hamstrings"
+          ],
+          "cues": "",
+          "alternatives": [
+            "Lying leg curl"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Leg extension",
+          "sets": 2,
+          "reps": [
+            10,
+            15
+          ],
+          "rest_s": [
+            90,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "quads"
+          ],
+          "cues": "Partials on the last set",
+          "alternatives": [],
+          "video": ""
+        },
+        {
+          "name": "Standing calf raise",
+          "sets": 4,
+          "reps": [
+            8,
+            12
+          ],
+          "rest_s": [
+            90,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "calves"
+          ],
+          "cues": "2 s pause at the bottom, no bouncing, partials on the last set",
+          "alternatives": [
+            "Leg press calf raise",
+            "Smith calf raise"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Cable crunch",
+          "sets": 3,
+          "reps": [
+            10,
+            15
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "abs"
+          ],
+          "cues": "Breathe out fully, pull ribs toward hips",
+          "alternatives": [],
+          "video": ""
+        },
+        {
+          "name": "Pallof press",
+          "sets": 3,
+          "reps": [
+            10,
+            10
+          ],
+          "per_side": true,
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "obliques",
+            "deep core"
+          ],
+          "cues": "",
+          "alternatives": [],
+          "video": ""
+        },
+        {
+          "name": "Wrist curl",
+          "sets": 3,
+          "reps": [
+            15,
+            20
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "forearm flexors"
+          ],
+          "cues": "Cut sets if grip is fried from work",
+          "alternatives": [],
+          "step_kg": 1,
+          "video": ""
+        },
+        {
+          "name": "Reverse wrist curl",
+          "sets": 3,
+          "reps": [
+            15,
+            20
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "forearm extensors"
+          ],
+          "cues": "",
+          "alternatives": [],
+          "step_kg": 1,
+          "video": ""
+        },
+        {
+          "name": "Farmer's carry (one round one-arm)",
+          "sets": 3,
+          "reps_text": "30-40 m",
+          "rest_s": [
+            90,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "grip",
+            "obliques",
+            "traps"
+          ],
+          "cues": "One-arm round trains the obliques",
+          "alternatives": [
+            "Suitcase carry"
+          ],
+          "video": ""
+        }
+      ]
+    },
+    "upper_b": {
+      "name": "Upper B - back, traps, delts, upper chest, neck",
+      "duration_min": [
+        60,
+        75
+      ],
+      "notes": "Only neck session of the week",
+      "exercises": [
+        {
+          "name": "Incline Smith or incline machine press",
+          "sets": 3,
+          "reps": [
+            6,
+            10
+          ],
+          "rest_s": [
+            120,
+            180
+          ],
+          "type": "compound",
+          "muscles": [
+            "upper chest"
+          ],
+          "cues": "Same setup as the incline dumbbell press",
+          "alternatives": [
+            "Incline dumbbell press"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Pull-up",
+          "sets": 3,
+          "reps": [
+            6,
+            10
+          ],
+          "rest_s": [
+            120,
+            180
+          ],
+          "type": "compound",
+          "muscles": [
+            "lats"
+          ],
+          "cues": "Assisted or weighted as needed",
+          "alternatives": [
+            "Lat pulldown"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Wide-grip cable row",
+          "sets": 3,
+          "reps": [
+            10,
+            12
+          ],
+          "rest_s": [
+            120,
+            120
+          ],
+          "type": "compound",
+          "muscles": [
+            "upper back",
+            "rhomboids"
+          ],
+          "cues": "Shoulder blades back and down first",
+          "alternatives": [
+            "Machine row"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Cable lateral raise",
+          "sets": 4,
+          "reps": [
+            12,
+            20
+          ],
+          "rest_s": [
+            60,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "side delts"
+          ],
+          "cues": "",
+          "alternatives": [
+            "Dumbbell lateral raise"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Low-to-high cable fly",
+          "sets": 2,
+          "reps": [
+            12,
+            15
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "upper chest"
+          ],
+          "cues": "",
+          "alternatives": [],
+          "video": ""
+        },
+        {
+          "name": "Reverse pec deck",
+          "sets": 3,
+          "reps": [
+            12,
+            20
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "rear delts"
+          ],
+          "cues": "",
+          "alternatives": [
+            "Rear delt cable fly"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Shrug (pause at top)",
+          "sets": 3,
+          "reps": [
+            10,
+            15
+          ],
+          "rest_s": [
+            90,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "upper traps"
+          ],
+          "cues": "Head neutral, not pushed forward; lighter if the levator flares",
+          "alternatives": [
+            "Dumbbell shrug",
+            "Machine shrug"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Hammer curl",
+          "sets": 2,
+          "reps": [
+            12,
+            20
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "brachioradialis",
+            "biceps"
+          ],
+          "cues": "",
+          "alternatives": [],
+          "step_kg": 2,
+          "video": ""
+        },
+        {
+          "name": "Neck: flexion, extension, side bends",
+          "sets": 2,
+          "reps": [
+            15,
+            25
+          ],
+          "each_direction": true,
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "neck"
+          ],
+          "cues": "Weeks 1-3: hand-resisted 10 s holds instead; never jerk; stop with numbness, tingling or headache",
+          "alternatives": [
+            "Hand-resisted isometrics"
+          ],
+          "video": ""
+        }
+      ]
+    },
+    "lower_b": {
+      "name": "Lower B - glutes, hamstrings, core, forearms",
+      "duration_min": [
+        60,
+        75
+      ],
+      "notes": "Before a day on your feet",
+      "exercises": [
+        {
+          "name": "Bulgarian split squat",
+          "sets": 3,
+          "reps": [
+            8,
+            12
+          ],
+          "per_side": true,
+          "rest_s": [
+            120,
+            120
+          ],
+          "type": "compound",
+          "muscles": [
+            "quads",
+            "glutes"
+          ],
+          "cues": "",
+          "alternatives": [],
+          "video": ""
+        },
+        {
+          "name": "Smith squat or leg press",
+          "sets": 3,
+          "reps": [
+            8,
+            12
+          ],
+          "rest_s": [
+            120,
+            180
+          ],
+          "type": "compound",
+          "muscles": [
+            "quads"
+          ],
+          "cues": "",
+          "alternatives": [
+            "Pendulum squat"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Hip thrust",
+          "sets": 3,
+          "reps": [
+            8,
+            12
+          ],
+          "rest_s": [
+            120,
+            120
+          ],
+          "type": "compound",
+          "muscles": [
+            "glutes"
+          ],
+          "cues": "",
+          "alternatives": [
+            "45 deg back extension"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Lying leg curl",
+          "sets": 3,
+          "reps": [
+            10,
+            15
+          ],
+          "rest_s": [
+            90,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "hamstrings"
+          ],
+          "cues": "",
+          "alternatives": [
+            "Seated leg curl"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Seated calf raise",
+          "sets": 3,
+          "reps": [
+            12,
+            20
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "calves (soleus)"
+          ],
+          "cues": "Pause in the stretch",
+          "alternatives": [],
+          "video": ""
+        },
+        {
+          "name": "Standing calf raise",
+          "sets": 2,
+          "reps": [
+            10,
+            15
+          ],
+          "rest_s": [
+            90,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "calves"
+          ],
+          "cues": "Partials on the last set",
+          "alternatives": [],
+          "video": ""
+        },
+        {
+          "name": "Hanging leg raise",
+          "sets": 3,
+          "reps": [
+            10,
+            15
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "abs"
+          ],
+          "cues": "Tilt the pelvis up, no swinging",
+          "alternatives": [
+            "Captain's chair knee raise"
+          ],
+          "video": ""
+        },
+        {
+          "name": "Ab wheel or long-lever plank",
+          "sets": 3,
+          "reps": [
+            6,
+            12
+          ],
+          "reps_text_alt": "30 s plank",
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "abs"
+          ],
+          "cues": "Ribs down, no lower-back sag",
+          "alternatives": [],
+          "video": ""
+        },
+        {
+          "name": "Wrist curl + reverse wrist curl",
+          "sets": 2,
+          "reps": [
+            15,
+            20
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "forearms"
+          ],
+          "cues": "",
+          "alternatives": [],
+          "step_kg": 1,
+          "video": ""
+        },
+        {
+          "name": "Forearm rotations (light dumbbell held at one end)",
+          "sets": 2,
+          "reps": [
+            12,
+            15
+          ],
+          "rest_s": [
+            60,
+            60
+          ],
+          "type": "isolation",
+          "muscles": [
+            "forearms",
+            "wrists"
+          ],
+          "cues": "Slow, palm up and down",
+          "alternatives": [],
+          "step_kg": 1,
+          "video": ""
+        },
+        {
+          "name": "Dead hang",
+          "sets": 2,
+          "reps_text": "max time",
+          "rest_s": [
+            90,
+            90
+          ],
+          "type": "isolation",
+          "muscles": [
+            "grip"
+          ],
+          "cues": "",
+          "alternatives": [],
+          "video": ""
+        }
+      ]
+    }
+  },
+  "daily_routine": {
+    "name": "Posture, neck and core (about 15 min, every day)",
+    "items": [
+      {
+        "name": "90/90 breathing",
+        "dose": "3 x 5 breaths",
+        "how": "On your back, feet on a wall or bench, knees at 90 deg. Breathe into belly and sides through the nose, exhale fully until ribs drop"
+      },
+      {
+        "name": "Dead bug",
+        "dose": "2 x 8 per side",
+        "how": "Slow exhale every rep, lower back on the floor"
+      },
+      {
+        "name": "Side plank",
+        "dose": "2 x 20-30 s per side",
+        "how": ""
+      },
+      {
+        "name": "Chin tucks",
+        "dose": "2 x 10, 5 s hold",
+        "how": "Glide the head straight back"
+      },
+      {
+        "name": "Wall slides or band pull-aparts",
+        "dose": "2 x 15",
+        "how": ""
+      },
+      {
+        "name": "Open book",
+        "dose": "2 x 8 per side",
+        "how": "Lying on your side, rotate the upper back open"
+      },
+      {
+        "name": "Foam roller thoracic extension",
+        "dose": "3-4 spots, 5 breaths each",
+        "how": "Roller across the upper back"
+      },
+      {
+        "name": "Corner or doorway pec stretch",
+        "dose": "2 x 30 s",
+        "how": ""
+      },
+      {
+        "name": "Gentle levator stretch",
+        "dose": "2 x 30 s per side",
+        "how": "Head turned 45 deg, look toward the armpit; never painful"
+      },
+      {
+        "name": "Couch stretch",
+        "dose": "30 s per side",
+        "how": "Hip flexors"
+      }
+    ]
+  },
+  "week": [
+    {
+      "day": "Monday",
+      "type": "work + jiu-jitsu",
+      "kcal_target": 4800,
+      "kcal_burn_estimate": 4650,
+      "workout": null,
+      "timeline": [
+        {
+          "time": "06:30",
+          "label": "Wake up",
+          "category": "sleep"
+        },
+        {
+          "time": "06:45",
+          "label": "Daily routine",
+          "category": "routine",
+          "duration_min": 15
+        },
+        {
+          "time": "07:00",
+          "label": "Breakfast",
+          "category": "meal",
+          "kcal": 800
+        },
+        {
+          "time": "08:30",
+          "end": "17:00",
+          "label": "Work (listen to course lessons while driving)",
+          "category": "work"
+        },
+        {
+          "time": "10:00",
+          "label": "Van snack: wraps or sandwiches",
+          "category": "meal",
+          "kcal": 500
+        },
+        {
+          "time": "12:30",
+          "label": "Lunch box",
+          "category": "meal",
+          "kcal": 1000
+        },
+        {
+          "time": "15:00",
+          "label": "Shake",
+          "category": "meal",
+          "kcal": 900
+        },
+        {
+          "time": "17:15",
+          "label": "Light carbs before class",
+          "category": "meal",
+          "kcal": 400
+        },
+        {
+          "time": "19:00",
+          "end": "20:30",
+          "label": "Jiu-jitsu (time assumed)",
+          "category": "training"
+        },
+        {
+          "time": "20:45",
+          "label": "Dinner",
+          "category": "meal",
+          "kcal": 1000
+        },
+        {
+          "time": "21:45",
+          "label": "Kwark",
+          "category": "meal",
+          "kcal": 200
+        },
+        {
+          "time": "22:15",
+          "label": "Lights out",
+          "category": "sleep"
+        }
+      ]
+    },
+    {
+      "day": "Tuesday",
+      "type": "gym before work",
+      "kcal_target": 4500,
+      "kcal_burn_estimate": 4250,
+      "workout": "upper_a",
+      "timeline": [
+        {
+          "time": "05:45",
+          "label": "Wake up + banana and drinking yoghurt",
+          "category": "meal",
+          "kcal": 250
+        },
+        {
+          "time": "06:00",
+          "label": "Leave with bag: gym gear, work clothes, towel, packed breakfast and lunch",
+          "category": "prep"
+        },
+        {
+          "time": "06:15",
+          "end": "07:30",
+          "label": "Gym: Upper A (sauna max 10 min)",
+          "category": "training"
+        },
+        {
+          "time": "07:45",
+          "label": "Packed breakfast at the gym or on the way",
+          "category": "meal",
+          "kcal": 800
+        },
+        {
+          "time": "08:30",
+          "end": "17:00",
+          "label": "Work (listen to course lessons while driving)",
+          "category": "work"
+        },
+        {
+          "time": "10:00",
+          "label": "Van snack",
+          "category": "meal",
+          "kcal": 450
+        },
+        {
+          "time": "12:30",
+          "label": "Lunch box",
+          "category": "meal",
+          "kcal": 850
+        },
+        {
+          "time": "15:00",
+          "label": "Shake",
+          "category": "meal",
+          "kcal": 800
+        },
+        {
+          "time": "17:15",
+          "label": "Snack after work",
+          "category": "meal",
+          "kcal": 250
+        },
+        {
+          "time": "18:45",
+          "label": "Dinner",
+          "category": "meal",
+          "kcal": 800
+        },
+        {
+          "time": "19:15",
+          "end": "19:45",
+          "label": "Meal prep for Wednesday and Thursday",
+          "category": "prep"
+        },
+        {
+          "time": "19:45",
+          "end": "20:45",
+          "label": "Evolve course: do the work",
+          "category": "course"
+        },
+        {
+          "time": "20:45",
+          "label": "Daily routine",
+          "category": "routine",
+          "duration_min": 15
+        },
+        {
+          "time": "21:15",
+          "label": "Kwark",
+          "category": "meal",
+          "kcal": 300
+        },
+        {
+          "time": "21:30",
+          "label": "Pack tomorrow's bag",
+          "category": "prep"
+        },
+        {
+          "time": "22:00",
+          "label": "Lights out",
+          "category": "sleep"
+        }
+      ]
+    },
+    {
+      "day": "Wednesday",
+      "type": "gym before work",
+      "kcal_target": 4500,
+      "kcal_burn_estimate": 4250,
+      "workout": "lower_a",
+      "timeline": [
+        {
+          "time": "05:45",
+          "label": "Wake up + banana and drinking yoghurt",
+          "category": "meal",
+          "kcal": 250
+        },
+        {
+          "time": "06:00",
+          "label": "Leave with bag: gym gear, work clothes, towel, packed breakfast and lunch",
+          "category": "prep"
+        },
+        {
+          "time": "06:15",
+          "end": "07:30",
+          "label": "Gym: Lower A (sauna max 10 min)",
+          "category": "training"
+        },
+        {
+          "time": "07:45",
+          "label": "Packed breakfast at the gym or on the way",
+          "category": "meal",
+          "kcal": 800
+        },
+        {
+          "time": "08:30",
+          "end": "17:00",
+          "label": "Work (listen to course lessons while driving)",
+          "category": "work"
+        },
+        {
+          "time": "10:00",
+          "label": "Van snack",
+          "category": "meal",
+          "kcal": 450
+        },
+        {
+          "time": "12:30",
+          "label": "Lunch box",
+          "category": "meal",
+          "kcal": 850
+        },
+        {
+          "time": "15:00",
+          "label": "Shake",
+          "category": "meal",
+          "kcal": 800
+        },
+        {
+          "time": "17:15",
+          "label": "Snack after work",
+          "category": "meal",
+          "kcal": 250
+        },
+        {
+          "time": "18:45",
+          "label": "Dinner",
+          "category": "meal",
+          "kcal": 800
+        },
+        {
+          "time": "19:15",
+          "end": "20:45",
+          "label": "Evolve course: do the work",
+          "category": "course"
+        },
+        {
+          "time": "20:45",
+          "label": "Daily routine",
+          "category": "routine",
+          "duration_min": 15
+        },
+        {
+          "time": "21:15",
+          "label": "Kwark",
+          "category": "meal",
+          "kcal": 300
+        },
+        {
+          "time": "21:30",
+          "label": "Pack tomorrow's lunch",
+          "category": "prep"
+        },
+        {
+          "time": "22:00",
+          "label": "Lights out",
+          "category": "sleep"
+        }
+      ]
+    },
+    {
+      "day": "Thursday",
+      "type": "work, no gym",
+      "kcal_target": 4200,
+      "kcal_burn_estimate": 3850,
+      "workout": null,
+      "timeline": [
+        {
+          "time": "06:30",
+          "label": "Wake up",
+          "category": "sleep"
+        },
+        {
+          "time": "06:45",
+          "label": "Daily routine",
+          "category": "routine",
+          "duration_min": 15
+        },
+        {
+          "time": "07:00",
+          "label": "Breakfast",
+          "category": "meal",
+          "kcal": 800
+        },
+        {
+          "time": "08:30",
+          "end": "17:00",
+          "label": "Work (listen to course lessons while driving)",
+          "category": "work"
+        },
+        {
+          "time": "10:00",
+          "label": "Van snack",
+          "category": "meal",
+          "kcal": 450
+        },
+        {
+          "time": "12:30",
+          "label": "Lunch box",
+          "category": "meal",
+          "kcal": 850
+        },
+        {
+          "time": "15:00",
+          "label": "Shake",
+          "category": "meal",
+          "kcal": 700
+        },
+        {
+          "time": "17:15",
+          "label": "Snack after work",
+          "category": "meal",
+          "kcal": 250
+        },
+        {
+          "time": "18:45",
+          "label": "Dinner",
+          "category": "meal",
+          "kcal": 850
+        },
+        {
+          "time": "19:15",
+          "end": "20:45",
+          "label": "Evolve course: do the work",
+          "category": "course"
+        },
+        {
+          "time": "21:00",
+          "label": "Kwark",
+          "category": "meal",
+          "kcal": 300
+        },
+        {
+          "time": "22:30",
+          "label": "Lights out",
+          "category": "sleep"
+        }
+      ]
+    },
+    {
+      "day": "Friday",
+      "type": "day off, gym",
+      "kcal_target": 3800,
+      "kcal_burn_estimate": 3350,
+      "workout": "upper_b",
+      "timeline": [
+        {
+          "time": "07:30",
+          "label": "Wake up (catch-up sleep; no later than 08:30)",
+          "category": "sleep"
+        },
+        {
+          "time": "07:45",
+          "label": "Breakfast",
+          "category": "meal",
+          "kcal": 600
+        },
+        {
+          "time": "09:30",
+          "end": "11:00",
+          "label": "Gym: Upper B + full sauna",
+          "category": "training"
+        },
+        {
+          "time": "11:30",
+          "label": "Post-gym meal",
+          "category": "meal",
+          "kcal": 900
+        },
+        {
+          "time": "12:00",
+          "end": "14:30",
+          "label": "Evolve course: deep work",
+          "category": "course"
+        },
+        {
+          "time": "14:30",
+          "label": "Snack or shake (optional 10-20 min power nap after)",
+          "category": "meal",
+          "kcal": 600
+        },
+        {
+          "time": "15:00",
+          "end": "16:45",
+          "label": "Evolve course: deep work",
+          "category": "course"
+        },
+        {
+          "time": "17:00",
+          "label": "Snack",
+          "category": "meal",
+          "kcal": 300
+        },
+        {
+          "time": "19:00",
+          "label": "Dinner",
+          "category": "meal",
+          "kcal": 1000
+        },
+        {
+          "time": "20:30",
+          "label": "Daily routine",
+          "category": "routine",
+          "duration_min": 15
+        },
+        {
+          "time": "21:30",
+          "label": "Kwark",
+          "category": "meal",
+          "kcal": 400
+        },
+        {
+          "time": "22:15",
+          "label": "Lights out",
+          "category": "sleep"
+        }
+      ]
+    },
+    {
+      "day": "Saturday",
+      "type": "gym + on feet all day",
+      "kcal_target": 4200,
+      "kcal_burn_estimate": 3750,
+      "workout": "lower_b",
+      "timeline": [
+        {
+          "time": "06:15",
+          "label": "Wake up + banana and drinking yoghurt",
+          "category": "meal",
+          "kcal": 250
+        },
+        {
+          "time": "06:45",
+          "end": "08:00",
+          "label": "Gym: Lower B (short or no sauna)",
+          "category": "training"
+        },
+        {
+          "time": "08:15",
+          "label": "Breakfast",
+          "category": "meal",
+          "kcal": 750
+        },
+        {
+          "time": "09:00",
+          "end": "17:00",
+          "label": "On your feet (hours assumed)",
+          "category": "work"
+        },
+        {
+          "time": "11:00",
+          "label": "Snack",
+          "category": "meal",
+          "kcal": 450
+        },
+        {
+          "time": "13:00",
+          "label": "Lunch box",
+          "category": "meal",
+          "kcal": 850
+        },
+        {
+          "time": "15:30",
+          "label": "Shake",
+          "category": "meal",
+          "kcal": 650
+        },
+        {
+          "time": "17:30",
+          "label": "Snack",
+          "category": "meal",
+          "kcal": 250
+        },
+        {
+          "time": "19:00",
+          "label": "Dinner",
+          "category": "meal",
+          "kcal": 700
+        },
+        {
+          "time": "21:00",
+          "label": "Daily routine",
+          "category": "routine",
+          "duration_min": 15
+        },
+        {
+          "time": "21:30",
+          "label": "Kwark",
+          "category": "meal",
+          "kcal": 300
+        },
+        {
+          "time": "22:30",
+          "label": "Lights out",
+          "category": "sleep"
+        }
+      ]
+    },
+    {
+      "day": "Sunday",
+      "type": "rest + meal prep",
+      "kcal_target": 3300,
+      "kcal_burn_estimate": 2950,
+      "workout": null,
+      "timeline": [
+        {
+          "time": "08:00",
+          "label": "Wake up",
+          "category": "sleep"
+        },
+        {
+          "time": "08:30",
+          "label": "Breakfast",
+          "category": "meal",
+          "kcal": 700
+        },
+        {
+          "time": "09:00",
+          "end": "11:00",
+          "label": "Evolve course: review the week, plan next week's van lessons",
+          "category": "course"
+        },
+        {
+          "time": "11:00",
+          "label": "Snack",
+          "category": "meal",
+          "kcal": 300
+        },
+        {
+          "time": "13:00",
+          "label": "Lunch",
+          "category": "meal",
+          "kcal": 800
+        },
+        {
+          "time": "15:30",
+          "label": "Shake",
+          "category": "meal",
+          "kcal": 450
+        },
+        {
+          "time": "16:00",
+          "label": "Meal prep for Monday and Tuesday",
+          "category": "prep"
+        },
+        {
+          "time": "18:30",
+          "label": "Dinner",
+          "category": "meal",
+          "kcal": 800
+        },
+        {
+          "time": "20:30",
+          "label": "Daily routine",
+          "category": "routine",
+          "duration_min": 15
+        },
+        {
+          "time": "21:30",
+          "label": "Kwark",
+          "category": "meal",
+          "kcal": 250
+        },
+        {
+          "time": "22:00",
+          "label": "Lights out",
+          "category": "sleep"
+        }
+      ]
+    }
+  ],
+  "nutrition": {
+    "protein_g_per_day": 170,
+    "weekly_avg_kcal_target": 4186,
+    "weekly_avg_burn_estimate": 3864,
+    "adjust_rules": [
+      "Gain < 0.2 kg/week for 2 weeks (7-day average): add 150-250 kcal/day",
+      "Gain > 0.5 kg/week, or waist up > 1 cm/month: cut 150-200 kcal/day"
+    ],
+    "shake_recipe": {
+      "kcal": 825,
+      "protein_g": 52,
+      "ingredients": [
+        "400 ml whole milk",
+        "60 g oats",
+        "1 banana",
+        "20 g peanut butter",
+        "30 g whey"
+      ]
+    },
+    "supplements": [
+      "Creatine 5 g daily",
+      "Vitamin D3 (October-April)",
+      "Omega-3"
+    ],
+    "water_litres_work_day": [
+      3,
+      4
+    ]
+  },
+  "course": {
+    "name": "Evolve course",
+    "method": "Listen to lessons while driving (audio only, queue/download before driving). At stops or lunch, write down one action. Do those actions in the evening blocks.",
+    "blocks": [
+      {
+        "day": "Tuesday",
+        "time": "19:45-20:45",
+        "mode": "do"
+      },
+      {
+        "day": "Wednesday",
+        "time": "19:15-20:45",
+        "mode": "do"
+      },
+      {
+        "day": "Thursday",
+        "time": "19:15-20:45",
+        "mode": "do"
+      },
+      {
+        "day": "Friday",
+        "time": "12:00-14:30",
+        "mode": "deep work"
+      },
+      {
+        "day": "Friday",
+        "time": "15:00-16:45",
+        "mode": "deep work"
+      },
+      {
+        "day": "Sunday",
+        "time": "09:00-11:00",
+        "mode": "review + plan"
+      }
+    ],
+    "listen_days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday"
+    ]
+  },
+  "tracking": {
+    "daily": [
+      "Morning bodyweight (use 7-day average)",
+      "Sleep hours",
+      "Daily routine done (yes/no)",
+      "Neck/levator pain 0-10"
+    ],
+    "every_2_weeks_cm": [
+      "Neck",
+      "Shoulders (widest point)",
+      "Chest",
+      "Upper arm (flexed)",
+      "Forearm (widest point)",
+      "Waist (at navel)",
+      "Calf"
+    ],
+    "every_4_weeks": [
+      "Photos: front, side, back, same light and time"
+    ],
+    "derived": [
+      "Shoulder / waist ratio",
+      "Weekly weight change"
+    ],
+    "targets_12_weeks": {
+      "bodyweight_kg": "+3 to +5",
+      "waist_cm": "max +1.5 to +2",
+      "shoulders_cm": "+2 to +3",
+      "chest_cm": "+2 to +3",
+      "upper_arm_cm": "+1 to +1.5",
+      "neck_cm": "+0.5 to +1",
+      "calf_cm": "+0.5",
+      "main_lifts": "+10-25% on rep-matched sets",
+      "sleep_h_avg": "7.5+"
+    },
+    "main_lifts": [
+      "Incline dumbbell press (15-30 deg)",
+      "Incline Smith or incline machine press",
+      "Chest-supported row",
+      "Lat pulldown",
+      "Pull-up",
+      "Hack squat or leg press",
+      "Romanian deadlift",
+      "Smith squat or leg press",
+      "Hip thrust"
+    ]
+  },
+  "safety": [
+    "No cold shower within 4-6 hours after lifting",
+    "See GP or physio if neck/levator pain is there most days, or with numbness, tingling, pain into an arm, or headaches",
+    "Get clearance before heavy lifting or grappling after surgery",
+    "Carry tyres close to the body with shoulders down; lift with legs and hips"
+  ],
+  "media": {
+    "Incline dumbbell press (15-30 deg)": {
+      "images": [
+        "img/exercises/incline-dumbbell-press-0.jpg",
+        "img/exercises/incline-dumbbell-press-1.jpg"
+      ],
+      "video": ""
+    },
+    "Incline dumbbell press": {
+      "images": [
+        "img/exercises/incline-dumbbell-press-0.jpg",
+        "img/exercises/incline-dumbbell-press-1.jpg"
+      ],
+      "video": ""
+    },
+    "Incline Smith press": {
+      "images": [
+        "img/exercises/smith-machine-incline-bench-press-0.jpg",
+        "img/exercises/smith-machine-incline-bench-press-1.jpg"
+      ],
+      "video": ""
+    },
+    "Incline Smith or incline machine press": {
+      "images": [
+        "img/exercises/smith-machine-incline-bench-press-0.jpg",
+        "img/exercises/smith-machine-incline-bench-press-1.jpg"
+      ],
+      "video": ""
+    },
+    "Chest-supported row": {
+      "images": [
+        "img/exercises/dumbbell-incline-row-0.jpg",
+        "img/exercises/dumbbell-incline-row-1.jpg"
+      ],
+      "video": ""
+    },
+    "Incline dumbbell row": {
+      "images": [
+        "img/exercises/dumbbell-incline-row-0.jpg",
+        "img/exercises/dumbbell-incline-row-1.jpg"
+      ],
+      "video": ""
+    },
+    "T-bar row (chest supported)": {
+      "images": [
+        "img/exercises/lying-t-bar-row-0.jpg",
+        "img/exercises/lying-t-bar-row-1.jpg"
+      ],
+      "video": ""
+    },
+    "Lat pulldown": {
+      "images": [
+        "img/exercises/wide-grip-lat-pulldown-0.jpg",
+        "img/exercises/wide-grip-lat-pulldown-1.jpg"
+      ],
+      "video": ""
+    },
+    "Single-arm cable pulldown": {
+      "images": [
+        "img/exercises/one-arm-lat-pulldown-0.jpg",
+        "img/exercises/one-arm-lat-pulldown-1.jpg"
+      ],
+      "video": ""
+    },
+    "Assisted pull-up": {
+      "images": [
+        "img/exercises/band-assisted-pull-up-0.jpg",
+        "img/exercises/band-assisted-pull-up-1.jpg"
+      ],
+      "video": ""
+    },
+    "Pull-up": {
+      "images": [
+        "img/exercises/pullups-0.jpg",
+        "img/exercises/pullups-1.jpg"
+      ],
+      "video": ""
+    },
+    "Low-to-high cable fly": {
+      "images": [
+        "img/exercises/low-cable-crossover-0.jpg",
+        "img/exercises/low-cable-crossover-1.jpg"
+      ],
+      "video": ""
+    },
+    "Lateral raise": {
+      "images": [
+        "img/exercises/side-lateral-raise-0.jpg",
+        "img/exercises/side-lateral-raise-1.jpg"
+      ],
+      "video": ""
+    },
+    "Dumbbell lateral raise": {
+      "images": [
+        "img/exercises/side-lateral-raise-0.jpg",
+        "img/exercises/side-lateral-raise-1.jpg"
+      ],
+      "video": ""
+    },
+    "Cable lateral raise": {
+      "images": [
+        "img/exercises/cable-seated-lateral-raise-0.jpg",
+        "img/exercises/cable-seated-lateral-raise-1.jpg"
+      ],
+      "video": ""
+    },
+    "Face pull": {
+      "images": [
+        "img/exercises/face-pull-0.jpg",
+        "img/exercises/face-pull-1.jpg"
+      ],
+      "video": ""
+    },
+    "Band pull-apart": {
+      "images": [
+        "img/exercises/band-pull-apart-0.jpg",
+        "img/exercises/band-pull-apart-1.jpg"
+      ],
+      "video": ""
+    },
+    "Overhead cable triceps extension": {
+      "images": [
+        "img/exercises/cable-rope-overhead-triceps-extension-0.jpg",
+        "img/exercises/cable-rope-overhead-triceps-extension-1.jpg"
+      ],
+      "video": ""
+    },
+    "Cable pushdown": {
+      "images": [
+        "img/exercises/triceps-pushdown---rope-attachment-0.jpg",
+        "img/exercises/triceps-pushdown---rope-attachment-1.jpg"
+      ],
+      "video": ""
+    },
+    "Incline dumbbell curl": {
+      "images": [
+        "img/exercises/incline-dumbbell-curl-0.jpg",
+        "img/exercises/incline-dumbbell-curl-1.jpg"
+      ],
+      "video": ""
+    },
+    "Cable curl": {
+      "images": [
+        "img/exercises/standing-biceps-cable-curl-0.jpg",
+        "img/exercises/standing-biceps-cable-curl-1.jpg"
+      ],
+      "video": ""
+    },
+    "Preacher curl": {
+      "images": [
+        "img/exercises/preacher-curl-0.jpg",
+        "img/exercises/preacher-curl-1.jpg"
+      ],
+      "video": ""
+    },
+    "Hack squat or leg press": {
+      "images": [
+        "img/exercises/hack-squat-0.jpg",
+        "img/exercises/hack-squat-1.jpg"
+      ],
+      "video": ""
+    },
+    "Heels-elevated leg press": {
+      "images": [
+        "img/exercises/leg-press-0.jpg",
+        "img/exercises/leg-press-1.jpg"
+      ],
+      "video": ""
+    },
+    "Smith squat or leg press": {
+      "images": [
+        "img/exercises/smith-machine-squat-0.jpg",
+        "img/exercises/smith-machine-squat-1.jpg"
+      ],
+      "video": ""
+    },
+    "Romanian deadlift": {
+      "images": [
+        "img/exercises/romanian-deadlift-0.jpg",
+        "img/exercises/romanian-deadlift-1.jpg"
+      ],
+      "video": ""
+    },
+    "Trap-bar deadlift": {
+      "images": [
+        "img/exercises/trap-bar-deadlift-0.jpg",
+        "img/exercises/trap-bar-deadlift-1.jpg"
+      ],
+      "video": ""
+    },
+    "Seated leg curl": {
+      "images": [
+        "img/exercises/seated-leg-curl-0.jpg",
+        "img/exercises/seated-leg-curl-1.jpg"
+      ],
+      "video": ""
+    },
+    "Lying leg curl": {
+      "images": [
+        "img/exercises/lying-leg-curls-0.jpg",
+        "img/exercises/lying-leg-curls-1.jpg"
+      ],
+      "video": ""
+    },
+    "Leg extension": {
+      "images": [
+        "img/exercises/leg-extensions-0.jpg",
+        "img/exercises/leg-extensions-1.jpg"
+      ],
+      "video": ""
+    },
+    "Standing calf raise": {
+      "images": [
+        "img/exercises/standing-calf-raises-0.jpg",
+        "img/exercises/standing-calf-raises-1.jpg"
+      ],
+      "video": ""
+    },
+    "Leg press calf raise": {
+      "images": [
+        "img/exercises/calf-press-on-the-leg-press-machine-0.jpg",
+        "img/exercises/calf-press-on-the-leg-press-machine-1.jpg"
+      ],
+      "video": ""
+    },
+    "Seated calf raise": {
+      "images": [
+        "img/exercises/seated-calf-raise-0.jpg",
+        "img/exercises/seated-calf-raise-1.jpg"
+      ],
+      "video": ""
+    },
+    "Cable crunch": {
+      "images": [
+        "img/exercises/cable-crunch-0.jpg",
+        "img/exercises/cable-crunch-1.jpg"
+      ],
+      "video": ""
+    },
+    "Pallof press": {
+      "images": [
+        "img/exercises/pallof-press-0.jpg",
+        "img/exercises/pallof-press-1.jpg"
+      ],
+      "video": ""
+    },
+    "Wrist curl": {
+      "images": [
+        "img/exercises/palms-up-dumbbell-wrist-curl-over-a-bench-0.jpg",
+        "img/exercises/palms-up-dumbbell-wrist-curl-over-a-bench-1.jpg"
+      ],
+      "video": ""
+    },
+    "Reverse wrist curl": {
+      "images": [
+        "img/exercises/palms-down-dumbbell-wrist-curl-over-a-bench-0.jpg",
+        "img/exercises/palms-down-dumbbell-wrist-curl-over-a-bench-1.jpg"
+      ],
+      "video": ""
+    },
+    "Wrist curl + reverse wrist curl": {
+      "images": [
+        "img/exercises/palms-up-dumbbell-wrist-curl-over-a-bench-0.jpg",
+        "img/exercises/palms-up-dumbbell-wrist-curl-over-a-bench-1.jpg"
+      ],
+      "video": ""
+    },
+    "Farmer's carry (one round one-arm)": {
+      "images": [
+        "img/exercises/farmers-walk-0.jpg",
+        "img/exercises/farmers-walk-1.jpg"
+      ],
+      "video": ""
+    },
+    "Suitcase carry": {
+      "images": [
+        "img/exercises/farmers-walk-0.jpg",
+        "img/exercises/farmers-walk-1.jpg"
+      ],
+      "video": ""
+    },
+    "Wide-grip cable row": {
+      "images": [
+        "img/exercises/seated-cable-rows-0.jpg",
+        "img/exercises/seated-cable-rows-1.jpg"
+      ],
+      "video": ""
+    },
+    "Machine row": {
+      "images": [
+        "img/exercises/seated-cable-rows-0.jpg",
+        "img/exercises/seated-cable-rows-1.jpg"
+      ],
+      "video": ""
+    },
+    "Reverse pec deck": {
+      "images": [
+        "img/exercises/reverse-machine-flyes-0.jpg",
+        "img/exercises/reverse-machine-flyes-1.jpg"
+      ],
+      "video": ""
+    },
+    "Rear delt cable fly": {
+      "images": [
+        "img/exercises/reverse-flyes-0.jpg",
+        "img/exercises/reverse-flyes-1.jpg"
+      ],
+      "video": ""
+    },
+    "Shrug (pause at top)": {
+      "images": [
+        "img/exercises/barbell-shrug-0.jpg",
+        "img/exercises/barbell-shrug-1.jpg"
+      ],
+      "video": ""
+    },
+    "Dumbbell shrug": {
+      "images": [
+        "img/exercises/dumbbell-shrug-0.jpg",
+        "img/exercises/dumbbell-shrug-1.jpg"
+      ],
+      "video": ""
+    },
+    "Machine shrug": {
+      "images": [
+        "img/exercises/leverage-shrug-0.jpg",
+        "img/exercises/leverage-shrug-1.jpg"
+      ],
+      "video": ""
+    },
+    "Hammer curl": {
+      "images": [
+        "img/exercises/hammer-curls-0.jpg",
+        "img/exercises/hammer-curls-1.jpg"
+      ],
+      "video": ""
+    },
+    "Neck: flexion, extension, side bends": {
+      "images": [
+        "img/exercises/isometric-neck-exercise---front-and-back-0.jpg",
+        "img/exercises/isometric-neck-exercise---front-and-back-1.jpg"
+      ],
+      "video": ""
+    },
+    "Hand-resisted isometrics": {
+      "images": [
+        "img/exercises/isometric-neck-exercise---sides-0.jpg",
+        "img/exercises/isometric-neck-exercise---sides-1.jpg"
+      ],
+      "video": ""
+    },
+    "Bulgarian split squat": {
+      "images": [
+        "img/exercises/split-squat-with-dumbbells-0.jpg",
+        "img/exercises/split-squat-with-dumbbells-1.jpg"
+      ],
+      "video": ""
+    },
+    "Hip thrust": {
+      "images": [
+        "img/exercises/barbell-hip-thrust-0.jpg",
+        "img/exercises/barbell-hip-thrust-1.jpg"
+      ],
+      "video": ""
+    },
+    "45 deg back extension": {
+      "images": [
+        "img/exercises/hyperextensions-back-extensions-0.jpg",
+        "img/exercises/hyperextensions-back-extensions-1.jpg"
+      ],
+      "video": ""
+    },
+    "Hanging leg raise": {
+      "images": [
+        "img/exercises/hanging-leg-raise-0.jpg",
+        "img/exercises/hanging-leg-raise-1.jpg"
+      ],
+      "video": ""
+    },
+    "Ab wheel or long-lever plank": {
+      "images": [
+        "img/exercises/ab-roller-0.jpg",
+        "img/exercises/ab-roller-1.jpg"
+      ],
+      "video": ""
+    },
+    "Forearm rotations (light dumbbell held at one end)": {
+      "images": [
+        "img/exercises/dumbbell-lying-pronation-0.jpg",
+        "img/exercises/dumbbell-lying-pronation-1.jpg"
+      ],
+      "video": ""
+    },
+    "Dead bug": {
+      "images": [
+        "img/exercises/dead-bug-0.jpg",
+        "img/exercises/dead-bug-1.jpg"
+      ],
+      "video": ""
+    },
+    "Side plank": {
+      "images": [
+        "img/exercises/side-bridge-0.jpg",
+        "img/exercises/side-bridge-1.jpg"
+      ],
+      "video": ""
+    },
+    "Wall slides or band pull-aparts": {
+      "images": [
+        "img/exercises/band-pull-apart-0.jpg",
+        "img/exercises/band-pull-apart-1.jpg"
+      ],
+      "video": ""
+    },
+    "Corner or doorway pec stretch": {
+      "images": [
+        "img/exercises/dynamic-chest-stretch-0.jpg",
+        "img/exercises/dynamic-chest-stretch-1.jpg"
+      ],
+      "video": ""
+    },
+    "Gentle levator stretch": {
+      "images": [
+        "img/exercises/side-neck-stretch-0.jpg",
+        "img/exercises/side-neck-stretch-1.jpg"
+      ],
+      "video": ""
+    },
+    "Couch stretch": {
+      "images": [
+        "img/exercises/kneeling-hip-flexor-0.jpg",
+        "img/exercises/kneeling-hip-flexor-1.jpg"
+      ],
+      "video": ""
+    }
+  }
+}

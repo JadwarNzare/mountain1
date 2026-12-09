@@ -21,6 +21,7 @@ function defaultData() {
     goals: starterGoals(),
     money: { monthlyNeed: null, savingsGoal: null, saved: null, goalDate: "" },
     reviews: [],    // one Sunday review per week (review.js)
+    gym: defaultGym(),  // workout logs, measurements, course actions (gym.js)
   };
 }
 
@@ -37,6 +38,18 @@ function starterGoals() {
   ];
 }
 
+// Logs for the gym section. They are kept apart from the program
+// (docs/program.json), so editing the program never touches history.
+function defaultGym() {
+  return {
+    sessions: [],       // one per workout: { id, date, workout, started, finished, exercises: [{ slot, name, sets: [{ kg, reps, rir, t }] }] }
+    active: null,       // id of the workout in progress
+    measurements: [],   // phase 2: { date, neck, shoulders, ... } in cm
+    courseActions: [],  // phase 3: { id, date, text, done }
+    deloads: [],        // phase 3: Monday of each deload week
+  };
+}
+
 function loadData() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -45,6 +58,7 @@ function loadData() {
       const base = defaultData();
       const merged = { ...base, ...saved, settings: { ...base.settings, ...saved.settings }, money: { ...base.money, ...saved.money } };
       if (!merged.goals || !merged.goals.length) merged.goals = base.goals;
+      merged.gym = { ...base.gym, ...(saved.gym || {}) };
       tidyData(merged);
       return merged;
     }
@@ -125,7 +139,67 @@ const OLD_WEEK_PLAN = [
     restNote: "Restaurant from 12:00 to 22:00. Resting is the plan. Eat well and stretch tonight." },
 ];
 function planFor(key) {
+  if (key >= GYM_PLAN_CHANGE && PROGRAM) return programPlan(key);
   return (key < PLAN_CHANGE ? OLD_WEEK_PLAN : WEEK_PLAN)[keyToDate(key).getDay()];
+}
+
+// ---------------------------------------------------------------
+// 3b. The training program (docs/program.json)
+// ---------------------------------------------------------------
+// Everything about workouts, the daily timeline, kcal per day and the
+// routine comes from docs/program.json. Edit that file, not the code.
+// A copy is kept on the phone, so the app works with no signal.
+// From GYM_PLAN_CHANGE the program's week replaces WEEK_PLAN above.
+const GYM_PLAN_CHANGE = "2026-12-14";
+const PROGRAM_KEY = "mountain1-program";
+let PROGRAM = null;
+try { PROGRAM = JSON.parse(localStorage.getItem(PROGRAM_KEY)); } catch (e) {}
+
+// Fetch the latest program. Calls `onChange` when it differs from the saved copy.
+function refreshProgram(onChange) {
+  fetch("docs/program.json", { cache: "no-cache" })
+    .then(r => r.ok ? r.text() : Promise.reject())
+    .then(text => {
+      const fresh = JSON.parse(text);
+      if (JSON.stringify(fresh) === JSON.stringify(PROGRAM)) return;
+      PROGRAM = fresh;
+      try { localStorage.setItem(PROGRAM_KEY, text); } catch (e) {}
+      onChange && onChange();
+    })
+    .catch(() => {});   // offline: keep the saved copy
+}
+
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+// The program's entry for that weekday: { day, type, kcal_target, workout, timeline }
+function programWeekDay(key) {
+  if (!PROGRAM) return null;
+  const name = DAY_NAMES[keyToDate(key).getDay()];
+  return PROGRAM.week.find(d => d.day === name) || null;
+}
+function workoutFor(key) {
+  const pd = programWeekDay(key);
+  return pd && pd.workout ? { id: pd.workout, ...PROGRAM.workouts[pd.workout] } : null;
+}
+function shortWorkoutName(w) {
+  return (w.name || "").split(" - ")[0];
+}
+// The app's day plan, built from the program.
+function programPlan(key) {
+  const pd = programWeekDay(key);
+  const w = workoutFor(key);
+  const bjj = /jiu-jitsu/i.test(pd.type);
+  return {
+    day: pd.day,
+    type: w ? "gym" : bjj ? "bjj" : "rest",
+    workout: w ? shortWorkoutName(w) : bjj ? "Jiu-jitsu" : "Rest day",
+    other: pd.type.charAt(0).toUpperCase() + pd.type.slice(1) + ` · ${pd.kcal_target.toLocaleString("en-GB")} kcal`,
+    restNote: "No gym today. Recover, eat your meals and do the daily routine.",
+  };
+}
+// Today's calorie target: per day from the program, or the Settings value.
+function calorieTargetFor(key) {
+  const pd = key >= GYM_PLAN_CHANGE ? programWeekDay(key) : null;
+  return pd ? pd.kcal_target : data.settings.calorieTarget;
 }
 
 // ---------------------------------------------------------------
@@ -148,6 +222,11 @@ function emptyDay() {
     eveningJournal: false,
     energy: null, mood: null,
     win: "", idea: "",
+    // Gym section (from the program in docs/program.json)
+    ticks: {},               // timeline items ticked off, by item id
+    routineDone: false,      // the daily posture routine
+    routine: {},             // phase 2: routine items ticked, by name
+    pain: null,              // phase 2: neck/levator pain 0-10
   };
 }
 
@@ -177,6 +256,7 @@ function isBlankDay(day) {
   const base = emptyDay();
   return Object.keys(base).every(k => {
     const v = day[k] ?? base[k];
+    if (base[k] && typeof base[k] === "object" && !Array.isArray(base[k]) && !Object.keys(base[k]).length) return !v || !Object.keys(v).length;
     if (base[k] && typeof base[k] === "object") return Object.keys(base[k]).every(s => JSON.stringify(v[s] ?? base[k][s]) === JSON.stringify(base[k][s]));
     return v === base[k];
   });
@@ -248,7 +328,7 @@ function requirements(data, key) {
     { id: "ritual",   label: floor ? "Morning ritual (floor)" : "Morning ritual", done: ritualDone },
     { id: "training", label: plan.type === "rest" ? "Rest day" : (floor ? "Training (short counts)" : "Training"), done: trainingDone },
     { id: "protein",  label: `Protein ${s.proteinTarget} g`,  done: day.protein >= s.proteinTarget },
-    { id: "calories", label: `Calories ${s.calorieTarget}`,   done: day.calories >= s.calorieTarget },
+    { id: "calories", label: `Calories ${calorieTargetFor(key)}`, done: day.calories >= calorieTargetFor(key) },
     { id: "copy",     label: "Copywriting practice",          done: day.copy.read || day.copy.write || day.copy.idea },
     { id: "evening",  label: "Evening journal",               done: day.eveningJournal },
   ];

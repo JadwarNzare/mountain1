@@ -96,7 +96,7 @@ function stepSummary(id, key) {
     if (day.training === "floor") return "Short version";
     return plan.workout;
   }
-  if (id === "fuel") return `${day.protein} / ${s.proteinTarget} g · ${day.calories.toLocaleString("en-GB")} / ${s.calorieTarget.toLocaleString("en-GB")} kcal`;
+  if (id === "fuel") return `${day.protein} / ${s.proteinTarget} g · ${day.calories.toLocaleString("en-GB")} / ${calorieTargetFor(key).toLocaleString("en-GB")} kcal`;
   if (id === "copy") {
     const done = ["read", "write", "idea"].filter(t => day.copy[t]);
     return done.length ? done.map(t => t[0].toUpperCase() + t.slice(1)).join(" · ") : "Read, write or idea";
@@ -220,12 +220,14 @@ function renderToday() {
 
     ${key >= PLAN_CHANGE ? bigThreeHTML(day) : ""}
 
+    ${timelineCardHTML(key)}
+
     <div class="tile-grid" id="tiles">${tilesHTML(key)}</div>
 
     <section class="card fuel-card" id="fuel">
       <h2>${icon("flame")} Fuel <span class="muted" style="text-transform:none;letter-spacing:0">+10 m each target</span></h2>
       ${meter("protein", "Protein", day.protein, s.proteinTarget, "g", [20, 30, 40], pct)}
-      ${meter("calories", "Calories", day.calories, s.calorieTarget, "kcal", [300, 500, 1000], pct)}
+      ${meter("calories", "Calories", day.calories, calorieTargetFor(key), "kcal", [300, 500, 1000], pct)}
     </section>
 
     ${nextTrophyHTML()}
@@ -338,11 +340,12 @@ function sheetHTML(id, key, day, plan, floor) {
     training: plan.type === "rest"
       ? `<p class="note big-note">${plan.restNote || "Resting is the plan."} This one is already done.</p>`
       : `<div class="plan-title-sheet">${plan.workout}</div>
+         ${workoutFor(key) && key === todayKey() ? `<button class="btn primary big" data-action="gym">${icon("dumbbell")} Open the workout</button>` : ""}
          <div class="choice">
            <button data-action="training.full" class="${day.training === "full" ? "on" : ""}">${icon("check")}Full session</button>
            <button data-action="training.floor" class="${day.training === "floor" ? "on" : ""}">Short version<small>20 min</small></button>
          </div>
-         <p class="note">${floor ? "Hard day: the short version keeps the day." : "On a normal day the full session keeps the day."} Cold shower after.</p>`,
+         <p class="note">${floor ? "Hard day: the short version keeps the day." : "On a normal day the full session keeps the day."} No cold shower within 4–6 hours after lifting.</p>`,
     copy: `
       <div class="tiles">
         <button data-action="copy.read" class="tile ${day.copy.read ? "on" : ""}"><b>Read</b><small>Study an ad's subtext</small></button>
@@ -477,6 +480,7 @@ function render() {
   });
   if (tab === "today") renderToday();
   else if (tab === "week") { weekViewStart = mondayOf(todayKey()); renderWeek(); }
+  else if (tab === "gym") renderGym();
   else if (tab === "goals") renderGoals();
   else renderReview();
 }
@@ -500,6 +504,17 @@ screen.addEventListener("click", e => {
   if (what === "open") { sheet = a; sheetFresh = true; renderToday(); return; }
   if (what === "close") { sheet = null; renderToday(); return; }
   if (what === "why") { showWhy(); return; }
+  if (what === "gym") {
+    sheet = null; tab = "gym";
+    gymView = activeSession() ? "workout" : "home";
+    render(); window.scrollTo(0, 0);
+    return;
+  }
+  if (what === "timeline") {
+    timelineOpen = !timelineOpen;
+    const y = window.scrollY; renderToday(); window.scrollTo(0, y);
+    return;
+  }
   if (what === "climb") { tab = "goals"; render(); window.scrollTo(0, 0); return; }
   if (what === "set") {
     // Show a number field in place of the number (pop-up boxes don't work everywhere).
@@ -515,6 +530,7 @@ screen.addEventListener("click", e => {
   else if (what === "eveningJournal") day.eveningJournal = !day.eveningJournal;
   else if (what === "ritual") day.ritual[a] = !day.ritual[a];
   else if (what === "copy") day.copy[a] = !day.copy[a];
+  else if (what === "tick") toggleTimelineItem(day, viewKey, Number(a));
   else if (what === "paper") day.journal.onPaper = !day.journal.onPaper;
   else if (what === "bigdone") {
     day.journal.bigDone[a] = !day.journal.bigDone[a];
@@ -585,6 +601,7 @@ document.querySelector(".tabs").addEventListener("click", e => {
   tab = b.dataset.tab;
   if (tab === "today") { viewKey = todayKey(); sheet = null; }
   if (tab !== "today") { sheet = null; document.body.classList.remove("sheet-open"); }
+  if (tab !== "gym") document.body.classList.remove("in-workout");
   if (tab === "review") reviewWeek = null;
   render();
   window.scrollTo(0, 0);
@@ -592,7 +609,7 @@ document.querySelector(".tabs").addEventListener("click", e => {
 
 // Draw icons into the tab bar.
 document.querySelectorAll(".tabs button").forEach(b => {
-  const name = { today: "sun", week: "grid", goals: "mountain", review: "book" }[b.dataset.tab];
+  const name = { today: "sun", gym: "dumbbell", week: "grid", goals: "mountain", review: "book" }[b.dataset.tab];
   b.insertAdjacentHTML("afterbegin", icon(name));
 });
 
@@ -608,5 +625,11 @@ document.addEventListener("visibilitychange", () => {
 });
 
 render();
+// Get the latest program (docs/program.json). Redraw when it changed,
+// unless you're typing (a redraw would close the keyboard).
+refreshProgram(() => {
+  const typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (!typing) render();
+});
 // Opening the app: show any trophies earned since last time.
 setTimeout(celebrateTrophies, 600);
