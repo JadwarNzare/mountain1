@@ -52,7 +52,11 @@
       "Band pull-aparts 1x15",
       "2-3 ramp-up sets of the first exercise"
     ],
-    "weight_step_kg": 2.5
+    "weight_step_kg": 2.5,
+    "deload_every_weeks": [
+      6,
+      8
+    ]
   },
   "workouts": {
     "upper_a": {
@@ -1683,6 +1687,40 @@
     "See GP or physio if neck/levator pain is there most days, or with numbness, tingling, pain into an arm, or headaches",
     "Get clearance before heavy lifting or grappling after surgery",
     "Carry tyres close to the body with shoulders down; lift with legs and hips"
+  ],
+  "prep_lists": [
+    {
+      "id": "pack_bag",
+      "name": "Pack the bag",
+      "when": "evening",
+      "days": [
+        "Monday",
+        "Tuesday"
+      ],
+      "items": [
+        "Gym gear",
+        "Work clothes",
+        "Towel",
+        "Breakfast",
+        "Lunch box",
+        "Shake"
+      ]
+    },
+    {
+      "id": "meal_prep",
+      "name": "Meal prep",
+      "when": "afternoon",
+      "days": [
+        "Sunday",
+        "Tuesday"
+      ],
+      "items": [
+        "Lunch boxes",
+        "Van snacks (wraps or sandwiches)",
+        "Shake ingredients",
+        "Kwark"
+      ]
+    }
   ],
   "media": {
     "Incline dumbbell press (15-30 deg)": {

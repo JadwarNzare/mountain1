@@ -216,6 +216,7 @@ function weekSummaryText(monday) {
     return big || j.priority;
   });
   list("REMINDERS", d => d.day.journal.reminder);
+  gymWeekText(monday).forEach(l => L.push(l));
   // Add the Sunday review answers, if written.
   const r = data.reviews.find(x => x.weekStart === monday);
   if (r && (r.wentWell + r.avoided + r.adjustment).trim()) {

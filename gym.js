@@ -75,8 +75,44 @@ function startWorkout(id) {
 function slotSpec(session, i) {
   const w = workoutDef(session.workout);
   const def = (w && w.exercises[i]) || {};
-  return { ...def, planned: def.name, name: session.exercises[i].name };
+  const spec = { ...def, planned: def.name, name: session.exercises[i].name };
+  if (isDeloadWeek(session.date) && spec.sets) spec.sets = Math.ceil(spec.sets / 2);   // deload: half the sets
+  return spec;
 }
+
+// ---------------------------------------------------------------
+// Deload: every 6-8 weeks, or when a main lift drops 2 sessions in a row
+// ---------------------------------------------------------------
+function isDeloadWeek(key) { return data.gym.deloads.includes(mondayOf(key)); }
+function deloadState() {
+  const finished = data.gym.sessions.filter(s => s.finished).map(s => s.date).sort();
+  if (!finished.length) return null;
+  const last = data.gym.deloads.slice().sort().pop();
+  const since = last && addDays(last, 7) > finished[0] ? addDays(last, 7) : finished[0];
+  const weeks = Math.floor(daysBetween(since, todayKey()) / 7);
+  const [lo] = (PROGRAM.training_rules && PROGRAM.training_rules.deload_every_weeks) || [6, 8];
+  // Main lifts whose best set went down twice in a row.
+  const lifts = ((PROGRAM.tracking && PROGRAM.tracking.main_lifts) || []).filter(name => {
+    const h = historyFor(name).slice(0, 3).map(x => e1rm(bestSet(x.sets)));
+    return h.length === 3 && h[0] < h[1] && h[1] < h[2];
+  });
+  return { weeks, due: weeks >= lo, lifts };
+}
+function deloadCard() {
+  if (!PROGRAM) return "";
+  if (isDeloadWeek(todayKey())) {
+    return `<section class="card deload"><h2>Deload week</h2>
+      <p class="note big-note">Half the sets on every exercise this week. Same weights, easy effort. Workout mode already shows the lower set count.</p>
+      <button class="btn" data-g="deload-end">End the deload</button></section>`;
+  }
+  const st = deloadState();
+  if (!st || (!st.due && !st.lifts.length) || (data.gym.deloadSnooze || "") > todayKey()) return "";
+  return `<section class="card deload"><h2>Time to deload?</h2>
+    <p class="note big-note">${st.lifts.length ? `${esc(st.lifts.join(", "))} dropped 2 sessions in a row.` : `${st.weeks} weeks of training since the last deload.`}
+    ${esc((PROGRAM.training_rules && PROGRAM.training_rules.deload) || "")}</p>
+    <div class="choice"><button class="on" data-g="deload-start">Deload this week</button><button data-g="deload-snooze">Not now</button></div></section>`;
+}
+GYM_CARDS.push(deloadCard);
 
 // All earlier logs of one exercise (by the name actually done), newest first.
 function historyFor(name, excludeId = null) {
@@ -170,8 +206,8 @@ function renderGymHome() {
         <h2>Today's workout <span class="muted" style="text-transform:none;letter-spacing:0">${w.duration_min ? `${w.duration_min[0]}–${w.duration_min[1]} min` : ""}</span></h2>
         <div class="gym-title">${esc(w.name)}</div>
         ${w.notes ? `<p class="note">${esc(w.notes)}</p>` : ""}
-        <ol class="ex-list">${w.exercises.map(e => `<li><span>${esc(e.name)}</span><small>${e.sets} × ${esc(repsText(e))}</small></li>`).join("")}</ol>
         ${act && act.workout === w.id ? "" : `<button class="btn primary big" data-g="start.${w.id}">Start ${esc(shortWorkoutName(w))}</button>`}
+        <ol class="ex-list">${w.exercises.map(e => `<li><span>${esc(e.name)}</span><small>${e.sets} × ${esc(repsText(e))}</small></li>`).join("")}</ol>
       </section>` : `
       <section class="card"><h2>Today</h2><p class="note big-note">No gym today${pd ? ` · ${esc(pd.type)}` : ""}. You can still start any workout below.</p></section>`}
 
@@ -210,12 +246,12 @@ function renderWorkout() {
   gymScreen.innerHTML = `
     <div class="wo-head">
       <button class="icon-btn" data-g="home" aria-label="Back to Gym">‹</button>
-      <div class="wo-title">${esc(shortWorkoutName(w || { name: session.workout }))}<small>Exercise ${i + 1} of ${session.exercises.length} · ${totalSets} sets logged</small></div>
+      <div class="wo-title">${esc(shortWorkoutName(w || { name: session.workout }))}<small>${isDeloadWeek(session.date) ? "Deload · " : ""}Exercise ${i + 1} of ${session.exercises.length} · ${totalSets} sets logged</small></div>
       <button class="icon-btn" data-g="prev" aria-label="Previous exercise" ${i === 0 ? "disabled" : ""}>‹</button>
       <button class="icon-btn" data-g="next" aria-label="Next exercise" ${isLast ? "disabled" : ""}>›</button>
     </div>
     <div class="wo-dots" aria-hidden="true">${session.exercises.map((e, j) =>
-      `<span class="${j === i ? "on" : ""} ${e.sets.length >= ((workoutDef(session.workout) || {}).exercises?.[j]?.sets || 1) ? "done" : ""}"></span>`).join("")}</div>
+      `<span class="${j === i ? "on" : ""} ${e.sets.length >= (slotSpec(session, j).sets || 1) ? "done" : ""}"></span>`).join("")}</div>
 
     <section class="card wo-card">
       ${media && media.images && media.images.length ? `
@@ -429,6 +465,9 @@ gymScreen.addEventListener("click", e => {
     else { session.exercises[session.idx].sets.splice(j, 1); gymDelete = null; gymEntry = null; saveData(data); }
   }
   else if (what === "finish" && session) { return finishWorkout(session); }
+  else if (what === "deload-start") { data.gym.deloads.push(mondayOf(todayKey())); saveData(data); toast("Deload week: half the sets"); }
+  else if (what === "deload-end") { data.gym.deloads = data.gym.deloads.filter(m => m !== mondayOf(todayKey())); saveData(data); }
+  else if (what === "deload-snooze") { data.gym.deloadSnooze = addDays(todayKey(), 7); saveData(data); }
 
   const y = window.scrollY;
   renderGym();

@@ -230,6 +230,9 @@ function renderToday() {
       ${meter("calories", "Calories", day.calories, calorieTargetFor(key), "kcal", [300, 500, 1000], pct)}
     </section>
 
+    ${courseCardHTML(key)}
+    ${prepCardHTML(key)}
+
     ${nextTrophyHTML()}
 
     ${sheet ? sheetHTML(sheet, key, day, plan, floor) : ""}

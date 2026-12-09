@@ -726,3 +726,14 @@ body.resting main { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px
 .photo-row figure { margin: 0; }
 .photo-row img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; display: block; }
 .photo-row figcaption { display: flex; justify-content: space-between; align-items: center; font-size: 13px; text-transform: capitalize; }
+
+/* ---------- course, prep, deload ---------- */
+.course .add-task { margin-top: 6px; }
+.course .add-task .btn { flex: 0 0 80px; }
+.course-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.prep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.prep-grid .check { min-height: 52px; }
+.deload { border-color: var(--gold); }
+.deload .choice { margin-top: 10px; }
+.deload > .btn { width: 100%; margin-top: 10px; }
+.choice button small { display: block; }
