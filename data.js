@@ -225,8 +225,9 @@ function emptyDay() {
     // Gym section (from the program in docs/program.json)
     ticks: {},               // timeline items ticked off, by item id
     routineDone: false,      // the daily posture routine
-    routine: {},             // phase 2: routine items ticked, by name
-    pain: null,              // phase 2: neck/levator pain 0-10
+    routine: {},             // daily routine items ticked, by name
+    pain: null,              // neck/levator pain 0-10
+    bjj: { min: null, intensity: null, notes: "", injury: "" },   // jiu-jitsu log
   };
 }
 

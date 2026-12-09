@@ -11,6 +11,12 @@ let gymDelete = null;       // index of a logged set waiting for "tap again to d
 
 const gymScreen = document.getElementById("screen");
 
+// Other files add to the Gym tab here (track.js, course.js):
+// GYM_CARDS: functions that return a card for the Gym home screen.
+// GYM_VIEWS: extra screens, by name, opened with gymView = name.
+const GYM_CARDS = [];
+const GYM_VIEWS = {};
+
 // ---------------------------------------------------------------
 // Program helpers
 // ---------------------------------------------------------------
@@ -135,6 +141,7 @@ function renderGym() {
   }
   if (gymView === "workout" && activeSession()) return renderWorkout();
   if (gymView === "history" && gymHistoryName) return renderHistory();
+  if (GYM_VIEWS[gymView]) return GYM_VIEWS[gymView]();
   gymView = "home";
   renderGymHome();
 }
@@ -168,7 +175,7 @@ function renderGymHome() {
       </section>` : `
       <section class="card"><h2>Today</h2><p class="note big-note">No gym today${pd ? ` · ${esc(pd.type)}` : ""}. You can still start any workout below.</p></section>`}
 
-    ${typeof gymExtraCards === "function" ? gymExtraCards() : ""}
+    ${GYM_CARDS.map(f => f()).join("")}
 
     <section class="card">
       <h2>Other workouts</h2>

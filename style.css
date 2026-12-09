@@ -695,3 +695,34 @@ body.resting main { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px
 
 /* five tabs: a little tighter */
 .tabs button { font-size: 11px; }
+
+/* ---------- tracking (Gym tab) ---------- */
+.streak { display: inline-flex; align-items: center; gap: 4px; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--muted); }
+.streak .ic { width: 16px; height: 16px; }
+.streak.on { color: var(--gold); }
+.scale.s11 { grid-template-columns: repeat(11, 1fr); gap: 3px; }
+.routine-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.routine-list .btn { margin-top: 4px; }
+.r-thumb { flex: none; width: 56px; height: 40px; object-fit: cover; border-radius: 8px; margin-left: auto; background: #fff; }
+.prog-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 8px 0;
+  border: 0; border-top: 1px solid var(--line); background: none; text-align: left;
+}
+.prog-btn:first-of-type, .hint + .prog-btn { border-top: 0; }
+.prog-btn > span:first-child { flex: 1; min-width: 0; font-weight: 700; }
+.prog-btn small { display: block; font-weight: 500; font-size: 13px; color: var(--muted); }
+.prog-btn > .ic { color: var(--muted); width: 18px; height: 18px; }
+#progress .hint { margin: 0 0 8px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pills button { min-height: 40px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; font-size: 14px; }
+.pills button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.chart.trend .grid { stroke: var(--line); stroke-width: 1; }
+.chart.trend .dot-muted { fill: var(--muted); opacity: .45; }
+.chart.trend .hit { fill: transparent; }
+.chart.trend .val { font-size: 12px; font-weight: 800; fill: var(--text); }
+.hrow small { font-size: 12px; }
+.photo-pick { cursor: pointer; }
+.photo-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 10px; }
+.photo-row figure { margin: 0; }
+.photo-row img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; display: block; }
+.photo-row figcaption { display: flex; justify-content: space-between; align-items: center; font-size: 13px; text-transform: capitalize; }
