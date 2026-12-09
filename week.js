@@ -131,7 +131,7 @@ function renderWeek() {
       <h2>Averages</h2>
       <div class="stats">
         <div><b>${fmt(a.protein)}</b><span>protein g / ${s.proteinTarget}</span></div>
-        <div><b>${fmt(a.calories)}</b><span>kcal / ${fmt(s.calorieTarget)}</span></div>
+        <div><b>${fmt(a.calories)}</b><span>kcal / ${fmt(avg(st.days.map(d => calorieTargetFor(d.key))))}</span></div>
         <div><b>${fmt(a.sleep, 1)}</b><span>sleep h</span></div>
         <div><b>${fmt(a.energy, 1)}</b><span>energy</span></div>
         <div><b>${fmt(a.mood, 1)}</b><span>mood</span></div>
@@ -188,7 +188,7 @@ function weekSummaryText(monday) {
   L.push("");
   L.push("AVERAGES");
   L.push(`- Protein: ${fmt(a.protein)} g/day (target ${s.proteinTarget})`);
-  L.push(`- Calories: ${fmt(a.calories)} kcal/day (target ${fmt(s.calorieTarget)})`);
+  L.push(`- Calories: ${fmt(a.calories)} kcal/day (target ${fmt(avg(st.days.map(d => calorieTargetFor(d.key))))})`);
   L.push(`- Sleep: ${fmt(a.sleep, 1)} h · Energy: ${fmt(a.energy, 1)}/10 · Mood: ${fmt(a.mood, 1)}/10`);
   L.push(`- Learning: ${fmt(a.learning)} min/day`);
   L.push(st.latest
@@ -216,6 +216,7 @@ function weekSummaryText(monday) {
     return big || j.priority;
   });
   list("REMINDERS", d => d.day.journal.reminder);
+  gymWeekText(monday).forEach(l => L.push(l));
   // Add the Sunday review answers, if written.
   const r = data.reviews.find(x => x.weekStart === monday);
   if (r && (r.wentWell + r.avoided + r.adjustment).trim()) {

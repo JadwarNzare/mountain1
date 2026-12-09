@@ -72,6 +72,8 @@ function renderReview() {
       <p class="note" style="margin-top:8px">Your answers below are included in the copied text.</p>
     </section>
 
+    ${gymWeekCard(monday)}
+
     <section class="card review-form">
       <h2>Three questions ${r.done ? `<span class="badge done-badge">Reviewed</span>` : ""}</h2>
       <label class="field" for="rv-wentWell">What went well?</label>
@@ -134,3 +136,65 @@ document.getElementById("screen").addEventListener("click", e => {
   renderReview();
   window.scrollTo(0, 0);
 });
+
+// ---------------------------------------------------------------
+// Gym week: workouts, routine, weight trend, PRs, sleep, pain, course
+// ---------------------------------------------------------------
+function gymWeekStats(monday) {
+  const keys = weekKeys(monday), sunday = keys[6];
+  const end = sunday < todayKey() ? sunday : todayKey();
+  const inWeek = s => s.date >= monday && s.date <= sunday;
+  const sessions = data.gym.sessions.filter(s => s.finished && inWeek(s));
+  const planned = PROGRAM ? keys.filter(k => workoutFor(k)).length : 0;
+  const counted = keys.filter(k => k <= todayKey());
+  const routine = counted.filter(k => data.days[k] && data.days[k].routineDone).length;
+  const vals = f => counted.map(k => data.days[k] && data.days[k][f]).filter(v => v !== null && v !== undefined && v !== "" && !isNaN(v)).map(Number);
+  const mean = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+  // PRs: best set this week beats every earlier best of that exercise.
+  const prs = [];
+  const names = new Set();
+  sessions.forEach(s => s.exercises.forEach(e => { if (e.sets.length) names.add(e.name); }));
+  names.forEach(name => {
+    const hist = historyFor(name);
+    const before = hist.filter(h => h.date < monday).flatMap(h => h.sets);
+    const now = hist.filter(h => h.date >= monday && h.date <= sunday).flatMap(h => h.sets);
+    const b = bestSet(now);
+    if (b && before.length && e1rm(b) > e1rm(bestSet(before))) prs.push({ name, set: b });
+  });
+  const a0 = avg7(end), a1 = avg7(addDays(end, -7));
+  const acts = data.gym.courseActions.filter(a => a.date >= monday && a.date <= sunday);
+  return {
+    sessions: sessions.length, planned, routine, routineOf: counted.length, streak: routineStreak(),
+    avgWeight: a0, weightChange: a0 !== null && a1 !== null ? a0 - a1 : null,
+    prs, sleep: mean(vals("sleep")), pain: mean(vals("pain")),
+    actionsDone: acts.filter(a => a.done).length, actions: acts.length,
+  };
+}
+function gymWeekCard(monday) {
+  if (!PROGRAM) return "";
+  const g = gymWeekStats(monday);
+  return `
+    <section class="card">
+      <h2>Training week</h2>
+      <div class="stats">
+        <div><b>${g.sessions}/${g.planned}</b><span>workouts</span></div>
+        <div><b>${g.routine}/${g.routineOf}</b><span>routine · ${g.streak}-day streak</span></div>
+        <div><b>${signed(g.weightChange)}</b><span>kg/week (7-day avg)</span></div>
+        <div><b>${fmt(g.sleep, 1)}</b><span>sleep h avg</span></div>
+        <div><b>${fmt(g.pain, 1)}</b><span>neck pain avg</span></div>
+        <div><b>${g.actionsDone}/${g.actions}</b><span>course actions</span></div>
+      </div>
+      ${g.prs.length ? `<div class="field">Personal records</div>${g.prs.map(p => `<div class="hrow"><span>${esc(p.name)}</span><b>${setText(p.set)}</b></div>`).join("")}` : `<p class="note">No new personal records this week.</p>`}
+    </section>`;
+}
+function gymWeekText(monday) {
+  if (!PROGRAM) return [];
+  const g = gymWeekStats(monday);
+  return ["", "TRAINING",
+    `- Workouts: ${g.sessions}/${g.planned}`,
+    `- Daily routine: ${g.routine}/${g.routineOf} days (streak ${g.streak})`,
+    `- Weight 7-day avg: ${g.avgWeight === null ? "–" : fmt(g.avgWeight, 1) + " kg"} (${signed(g.weightChange)} kg/week; goal +0.2–0.4)`,
+    `- Sleep avg: ${fmt(g.sleep, 1)} h · Neck/levator pain avg: ${fmt(g.pain, 1)}/10`,
+    `- Course actions done: ${g.actionsDone}/${g.actions}`,
+    `- PRs: ${g.prs.length ? g.prs.map(p => `${p.name} ${setText(p.set)}`).join("; ") : "none"}`];
+}

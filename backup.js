@@ -87,6 +87,10 @@ function backupCard() {
         <button data-backup="copy">Copy as text</button>
         <button data-backup="paste">Paste text</button>
       </div>
+      <div class="choice" style="margin-top:8px">
+        <button data-backup="csv">Export CSV<small>sets, days, measurements</small></button>
+        <button data-backup="ics">Phone reminders<small>add to Calendar</small></button>
+      </div>
       <input type="file" id="backup-file" accept=".json,application/json" hidden>
       <div id="paste-box" hidden>
         <textarea id="paste-text" rows="5" style="width:100%;margin-top:10px" placeholder="Paste your backup text here"></textarea>
@@ -94,6 +98,85 @@ function backupCard() {
         <p class="note" style="margin-top:6px">Restoring replaces what's on this phone now.</p>
       </div>
     </section>`;
+}
+
+// Share files with the iPhone share sheet, or download them elsewhere.
+async function shareOrDownload(files, title) {
+  if (navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files, title }); return true; }
+    catch (e) { if (e.name === "AbortError") return false; }
+  }
+  files.forEach(file => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  return true;
+}
+
+// ---------------------------------------------------------------
+// CSV export: all logs as three spreadsheets
+// ---------------------------------------------------------------
+function csvLine(cells) {
+  return cells.map(c => {
+    const t = c === null || c === undefined ? "" : String(c);
+    return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  }).join(",");
+}
+function csvFiles() {
+  const d = todayKey();
+  const sets = [csvLine(["date", "workout", "exercise", "planned", "set", "kg", "reps", "rir"])];
+  data.gym.sessions.forEach(s => s.exercises.forEach(e => {
+    const def = PROGRAM && PROGRAM.workouts[s.workout] && PROGRAM.workouts[s.workout].exercises[e.slot];
+    e.sets.forEach((x, i) => sets.push(csvLine([s.date, s.workout, e.name, def ? def.name : "", i + 1, x.kg, x.reps, x.rir])));
+  }));
+  const days = [csvLine(["date", "weight_kg", "sleep_h", "neck_pain", "kcal", "protein_g", "routine_done", "training", "bjj_min", "bjj_intensity", "bjj_notes", "bjj_injury"])];
+  Object.keys(data.days).sort().forEach(k => {
+    const x = readDay(data, k), b = x.bjj || {};
+    days.push(csvLine([k, x.weight, x.sleep, x.pain, x.calories, x.protein, x.routineDone ? 1 : 0, x.training, b.min, b.intensity, b.notes, b.injury]));
+  });
+  const names = PROGRAM ? ((PROGRAM.tracking || {}).every_2_weeks_cm || []) : [];
+  const meas = [csvLine(["date", ...names.map(n => n + " (cm)")])];
+  data.gym.measurements.forEach(m => meas.push(csvLine([m.date, ...names.map(n => m.values[n])])));
+  const f = (name, lines) => new File([lines.join("\n") + "\n"], `mountain1-${name}-${d}.csv`, { type: "text/csv" });
+  return [f("sets", sets), f("days", days), f("measurements", meas)];
+}
+
+// ---------------------------------------------------------------
+// Phone reminders: a calendar file with alarms, made from the program.
+// A web app on iPhone can't send timed notifications without a server,
+// so the iPhone Calendar does it: meal times on work days, lights out
+// (30 min before), measurement day every 2 weeks, photos every 4 weeks.
+// ---------------------------------------------------------------
+function icsFile() {
+  const BYDAY = { Sunday: "SU", Monday: "MO", Tuesday: "TU", Wednesday: "WE", Thursday: "TH", Friday: "FR", Saturday: "SA" };
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const firstOn = dayName => { let k = todayKey(); while (DAY_NAMES[keyToDate(k).getDay()] !== dayName) k = addDays(k, 1); return k; };
+  const dt = (key, time) => key.replace(/-/g, "") + "T" + time.replace(":", "") + "00";
+  const clean = t => String(t).replace(/[,;\\]/g, m => "\\" + m).replace(/\n/g, " ");
+  const ev = [];
+  const add = (uid, key, time, title, rrule, alarm = "PT0M", note = "") => ev.push(
+    "BEGIN:VEVENT", `UID:${uid}@mountain1`, `DTSTAMP:${stamp}`, `DTSTART:${dt(key, time)}`, "DURATION:PT10M",
+    `SUMMARY:${clean(title)}`, ...(note ? [`DESCRIPTION:${clean(note)}`] : []), `RRULE:${rrule}`,
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${clean(title)}`, `TRIGGER:${alarm}`, "END:VALARM", "END:VEVENT");
+  PROGRAM.week.forEach(d => {
+    const key = firstOn(d.day), by = BYDAY[d.day];
+    const workDay = d.timeline.some(it => it.category === "work");
+    d.timeline.forEach((it, i) => {
+      if (workDay && it.category === "meal") add(`meal-${by}-${i}`, key, it.time, it.label + (it.kcal ? ` (${it.kcal} kcal)` : ""), `FREQ=WEEKLY;BYDAY=${by}`);
+      if (it.category === "sleep" && /lights out/i.test(it.label)) add(`lights-${by}`, key, it.time, "Lights out", `FREQ=WEEKLY;BYDAY=${by}`, "-PT30M", "Wind down: lights out in 30 minutes.");
+    });
+  });
+  const last = data.gym.measurements.length ? data.gym.measurements[data.gym.measurements.length - 1].date : null;
+  const mDay = last && addDays(last, 14) > todayKey() ? addDays(last, 14) : todayKey();
+  add("measure", mDay, "07:30", "Measurement day", "FREQ=WEEKLY;INTERVAL=2", "PT0M", "Neck, shoulders, chest, arm, forearm, waist, calf. Log them in Mountain 1, Gym tab.");
+  const lp = typeof lastPhotoDate === "function" ? lastPhotoDate() : "";
+  const pDay = lp && addDays(lp, 28) > todayKey() ? addDays(lp, 28) : todayKey();
+  add("photos", pDay, "07:35", "Progress photos", "FREQ=WEEKLY;INTERVAL=4", "PT0M", "Front, side and back. Same light and time.");
+  const text = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mountain 1//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Mountain 1", ...ev, "END:VCALENDAR"].join("\r\n");
+  return new File([text], "mountain1-reminders.ics", { type: "text/calendar" });
 }
 
 async function saveBackupFile() {
@@ -133,6 +216,12 @@ document.getElementById("screen").addEventListener("click", async e => {
     document.getElementById("paste-text").focus();
   }
   else if (what === "restore") restoreFrom(document.getElementById("paste-text").value);
+  else if (what === "csv") shareOrDownload(csvFiles(), "Mountain 1 export");
+  else if (what === "ics") {
+    if (!PROGRAM) return toast("Open the app with signal once first");
+    shareOrDownload([icsFile()], "Mountain 1 reminders");
+    toast("Open the file and tap Add All");
+  }
 });
 
 document.getElementById("screen").addEventListener("change", e => {
